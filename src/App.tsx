@@ -152,7 +152,7 @@ function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-md px-4 pb-24 pt-5 sm:max-w-2xl">
+      <main className="safe-bottom mx-auto max-w-md px-4 pt-5 sm:max-w-2xl">
         {/* Message input */}
         <section aria-label="Message input">
           <div className="mb-2 flex items-center justify-between">
