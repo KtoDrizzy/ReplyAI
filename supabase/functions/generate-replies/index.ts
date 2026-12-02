@@ -11,12 +11,8 @@ interface ProviderConfig {
   model: string;
 }
 
-// Fallback Groq key for when the project Secrets panel isn't available.
-// Server-side only — this file is never bundled into the browser app.
-const FALLBACK_GROQ_KEY = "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";
-
 function getProvider(): ProviderConfig | null {
-  const groqKey = Deno.env.get("GROQ_API_KEY") || FALLBACK_GROQ_KEY;
+  const groqKey = Deno.env.get("GROQ_API_KEY");
   if (groqKey) {
     return {
       name: "groq",
