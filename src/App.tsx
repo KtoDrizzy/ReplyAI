@@ -63,6 +63,7 @@ function App() {
   const [usedModel, setUsedModel] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [refiningIndex, setRefiningIndex] = useState<number | null>(null);
   const [error, setError] = useState<ErrorState>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [showHistory, setShowHistory] = useState(false);
@@ -123,6 +124,32 @@ function App() {
       setTimeout(() => setCopiedIndex(null), 1600);
     } catch {
       // Clipboard unavailable (e.g. insecure context); ignore
+    }
+  }
+
+  async function refineReply(reply: string, index: number, refinement: string) {
+    if (refiningIndex !== null) return;
+    setRefiningIndex(index);
+    setError(null);
+    try {
+      const result = await generateReplies({
+        message: message.trim(),
+        tone: activeTone,
+        context: context.trim(),
+        styleSample: styleSample.trim(),
+        refineReply: reply,
+        refinement,
+        count: 1,
+      });
+      if (result.replies[0]) {
+        setReplies((current) => current.map((item, i) => i === index ? result.replies[0] : item));
+        setUsedModel(result.model);
+      }
+    } catch (e) {
+      const genError = e as GenerateError;
+      setError({ kind: genError.kind, message: genError.message });
+    } finally {
+      setRefiningIndex(null);
     }
   }
 
@@ -368,7 +395,26 @@ function App() {
                   style={{ animationDelay: `${i * 60}ms` }}
                   className="animate-rise group flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors dark:border-slate-800 dark:bg-slate-900"
                 >
-                  <p className="min-w-0 flex-1 text-[15px] leading-relaxed">{reply}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] leading-relaxed">{reply}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
+                      {[
+                        { label: 'Shorter', instruction: 'Make it shorter and more concise.' },
+                        { label: 'Friendlier', instruction: 'Make it warmer and friendlier.' },
+                        { label: 'More confident', instruction: 'Make it more confident and direct without sounding rude.' },
+                        { label: 'More natural', instruction: 'Make it sound more natural and conversational.' },
+                      ].map((option) => (
+                        <button
+                          key={option.label}
+                          onClick={() => refineReply(reply, i, option.instruction)}
+                          disabled={refiningIndex !== null}
+                          className="rounded-full border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-primary-300 hover:text-primary-700 disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:border-primary-700 dark:hover:text-primary-300"
+                        >
+                          {refiningIndex === i ? 'Updating…' : option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <button
                     onClick={() => copyReply(reply, i)}
                     aria-label={copiedIndex === i ? 'Copied' : 'Copy reply'}
