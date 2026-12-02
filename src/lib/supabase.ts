@@ -65,9 +65,10 @@ export async function generateReplies(options: {
   message: string;
   tone: string;
   context: string;
+  styleSample?: string;
   count?: number;
 }): Promise<GenerateResult> {
-  const { message, tone, context, count = 5 } = options;
+  const { message, tone, context, styleSample = '', count = 5 } = options;
 
   let response: Response;
   try {
@@ -79,7 +80,7 @@ export async function generateReplies(options: {
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message, tone, context, count }),
+        body: JSON.stringify({ message, tone, context, styleSample, count }),
       },
     );
   } catch {
