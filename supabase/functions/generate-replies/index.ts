@@ -55,6 +55,8 @@ Deno.serve(async (req: Request) => {
     const tone = typeof body?.tone === "string" ? body.tone.slice(0, 60) : "Casual";
     const context = typeof body?.context === "string" ? body.context.slice(0, 6000) : "";
     const styleSample = typeof body?.styleSample === "string" ? body.styleSample.slice(0, 3000) : "";
+    const refineReply = typeof body?.refineReply === "string" ? body.refineReply.slice(0, 1200) : "";
+    const refinement = typeof body?.refinement === "string" ? body.refinement.slice(0, 120) : "";
     const rawCount = Number(body?.count);
     const count = Math.min(8, Math.max(1, Number.isInteger(rawCount) ? rawCount : 5));
 
@@ -79,7 +81,9 @@ Deno.serve(async (req: Request) => {
     const system = [
       "You are ReplyAI, an expert texting assistant.",
       "The user received a text message and needs help replying to it.",
-      `Write exactly ${count} distinct, natural, send-ready replies in a ${tone} tone.`,
+      refineReply && refinement
+        ? `Rewrite the supplied draft reply according to this requested change: ${refinement}. Keep the meaning and relevant details, make it sound natural and ready to send, and return exactly one improved version.`
+        : `Write exactly ${count} distinct, natural, send-ready replies in a ${tone} tone.`,
       "Every reply must directly address the actual content, meaning, and implied question of the incoming message.",
       "Reference specifics from the message where possible; never reply with generic filler that could fit any message.",
       "Keep each reply between 1 and 2 short sentences, like real texting.",
@@ -95,7 +99,9 @@ Deno.serve(async (req: Request) => {
       .filter(Boolean)
       .join(" ");
 
-    const userPrompt = `Message to reply to:\n<incoming_message>\n${message}\n</incoming_message>\n\n${context ? `Earlier conversation (background only):\n<conversation_history>\n${context}\n</conversation_history>\n` : ""}Tone: ${tone}\n\n${styleSample ? "Use the provided personal messages as a style guide." : ""}\n\nWrite ${count} distinct ${tone.toLowerCase()} replies to the incoming message. Use the conversation history to make each reply fit naturally, avoid repeating things already said, and respond to the latest message rather than an older one.`;
+    const userPrompt = refineReply && refinement
+      ? `Original message: ${message}\n\n${context ? `Conversation background:\n${context}\n\n` : ""}Draft reply to improve:\n${refineReply}\n\nRequested change: ${refinement}\n\n${styleSample ? `Personal texting style examples:\n${styleSample}\n\n` : ""}Return one improved reply as a JSON array containing exactly one string.`
+      : `Message to reply to:\n<incoming_message>\n${message}\n</incoming_message>\n\n${context ? `Earlier conversation (background only):\n<conversation_history>\n${context}\n</conversation_history>\n` : ""}Tone: ${tone}\n\n${styleSample ? "Use the provided personal messages as a style guide." : ""}\n\nWrite ${count} distinct ${tone.toLowerCase()} replies to the incoming message. Use the conversation history to make each reply fit naturally, avoid repeating things already said, and respond to the latest message rather than an older one.`;
 
     const aiRes = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
