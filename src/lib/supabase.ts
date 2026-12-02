@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Use the confirmed Supabase project directly so a stale preview environment
+// cannot silently point ReplyAI at a different project.
+const supabaseUrl = 'https://plsuytpfzfspoprlbgsk.supabase.co';
+const supabaseAnonKey = 'sb_publishable_bCengHcAOQSgLhN2f61bjA_B9BxHNEW';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
@@ -72,7 +74,7 @@ export async function generateReplies(options: {
   let response: Response;
   try {
     response = await fetch(
-      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-replies`,
+      `${supabaseUrl}/functions/v1/generate-replies`,
       {
         method: 'POST',
         headers: {
