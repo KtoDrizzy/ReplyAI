@@ -45,6 +45,19 @@ function App() {
   const [message, setMessage] = useState('');
   const [context, setContext] = useState('');
   const [showContext, setShowContext] = useState(false);
+  const [styleSample, setStyleSample] = useState('');
+  const [showStyle, setShowStyle] = useState(false);
+
+  useEffect(() => {
+    try { setStyleSample(localStorage.getItem('replyai_style_sample') ?? ''); } catch {}
+  }, []);
+
+  useEffect(() => {
+    try {
+      if (styleSample.trim()) localStorage.setItem('replyai_style_sample', styleSample);
+      else localStorage.removeItem('replyai_style_sample');
+    } catch {}
+  }, [styleSample]);
   const [activeTone, setActiveTone] = useState<Tone>('Casual');
   const [replies, setReplies] = useState<string[]>([]);
   const [usedModel, setUsedModel] = useState<string | null>(null);
@@ -69,6 +82,7 @@ function App() {
         message: text,
         tone: activeTone,
         context: context.trim(),
+        styleSample: styleSample.trim(),
         count: 5,
       });
       setReplies(result.replies);
@@ -213,6 +227,20 @@ function App() {
               />
             </div>
           )}
+
+          <div className="mt-3">
+            <button type="button" onClick={() => setShowStyle((v) => !v)} className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+              <Sparkles className="h-3.5 w-3.5" />
+              My texting style {styleSample.trim() ? '(saved)' : '(optional)'}
+            </button>
+            {showStyle && (
+              <div className="animate-rise mt-2">
+                <label htmlFor="style-sample" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">Paste a few messages you've written</label>
+                <textarea id="style-sample" value={styleSample} onChange={(e) => setStyleSample(e.target.value.slice(0, 3000))} rows={3} maxLength={3000} placeholder="Add examples of how you normally text. ReplyAI will use your wording, punctuation, and style as a guide." className="w-full resize-none rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed outline-none placeholder:text-slate-400 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:placeholder:text-slate-500" />
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Saved only in this browser. Edit or clear it anytime.</p>
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Tone picker */}
