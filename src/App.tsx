@@ -200,7 +200,7 @@ function App() {
               className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600"
             >
               {showContext ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              Context {context.trim() ? '(added)' : '(optional)'}
+              Conversation {context.trim() ? '(added)' : '(optional)'}
               <ChevronDown
                 className={`h-3.5 w-3.5 transition-transform ${showContext ? 'rotate-180' : ''}`}
               />
@@ -222,7 +222,7 @@ function App() {
                 value={context}
                 onChange={(e) => setContext(e.target.value)}
                 rows={2}
-                placeholder="Add earlier messages so replies fit the conversation..."
+                placeholder="Paste earlier messages here, including who said what. ReplyAI will use them to understand the conversation..."
                 className="w-full resize-none rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-relaxed outline-none transition-all placeholder:text-slate-400 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 dark:border-slate-700 dark:bg-slate-900 dark:placeholder:text-slate-500"
               />
             </div>
