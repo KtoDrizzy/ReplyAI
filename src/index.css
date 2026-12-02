@@ -23,7 +23,7 @@
 
 @layer utilities {
   .safe-bottom {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding-bottom: max(6rem, calc(6rem + env(safe-area-inset-bottom)));
   }
   .animate-rise {
     animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
