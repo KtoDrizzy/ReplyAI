@@ -16,36 +16,54 @@ export interface HistoryEntry {
   created_at: string;
 }
 
+const HISTORY_STORAGE_KEY = 'replyai_history';
+
+function readStoredHistory(): HistoryEntry[] {
+  const stored = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+  if (!stored) return [];
+  const parsed: unknown = JSON.parse(stored);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.filter((entry): entry is HistoryEntry =>
+    entry !== null &&
+    typeof entry === 'object' &&
+    typeof entry.id === 'string' &&
+    typeof entry.message === 'string' &&
+    typeof entry.tone === 'string' &&
+    Array.isArray(entry.replies) &&
+    typeof entry.created_at === 'string'
+  );
+}
+
 export async function saveGeneration(
   message: string,
   tone: string,
   context: string,
   replies: string[],
 ): Promise<void> {
-  const { error } = await supabase
-    .from('reply_history')
-    .insert({
-      message,
-      tone,
-      context: context.trim() ? context : null,
-      replies,
-    });
-  if (error) throw error;
+  const history = readStoredHistory();
+  const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `reply-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  history.unshift({
+    id,
+    message,
+    tone,
+    context: context.trim() ? context : null,
+    replies,
+    created_at: new Date().toISOString(),
+  });
+  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(0, 30)));
 }
 
 export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
-  const { data, error } = await supabase
-    .from('reply_history')
-    .select('id, message, tone, context, replies, created_at')
-    .order('created_at', { ascending: false })
-    .limit(limit);
-  if (error) throw error;
-  return data ?? [];
+  return readStoredHistory()
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, limit);
 }
 
 export async function deleteHistoryEntry(id: string): Promise<void> {
-  const { error } = await supabase.from('reply_history').delete().eq('id', id);
-  if (error) throw error;
+  const history = readStoredHistory().filter((entry) => entry.id !== id);
+  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
 }
 
 export interface GenerateResult {
