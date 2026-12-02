@@ -1,9 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Use the confirmed Supabase project directly so a stale preview environment
-// cannot silently point ReplyAI at a different project.
-const supabaseUrl = 'https://plsuytpfzfspoprlbgsk.supabase.co';
-const supabaseAnonKey = 'sb_publishable_bCengHcAOQSgLhN2f61bjA_B9BxHNEW';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
@@ -16,54 +14,36 @@ export interface HistoryEntry {
   created_at: string;
 }
 
-const HISTORY_STORAGE_KEY = 'replyai_history';
-
-function readStoredHistory(): HistoryEntry[] {
-  const stored = window.localStorage.getItem(HISTORY_STORAGE_KEY);
-  if (!stored) return [];
-  const parsed: unknown = JSON.parse(stored);
-  if (!Array.isArray(parsed)) return [];
-  return parsed.filter((entry): entry is HistoryEntry =>
-    entry !== null &&
-    typeof entry === 'object' &&
-    typeof entry.id === 'string' &&
-    typeof entry.message === 'string' &&
-    typeof entry.tone === 'string' &&
-    Array.isArray(entry.replies) &&
-    typeof entry.created_at === 'string'
-  );
-}
-
 export async function saveGeneration(
   message: string,
   tone: string,
   context: string,
   replies: string[],
 ): Promise<void> {
-  const history = readStoredHistory();
-  const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-    ? crypto.randomUUID()
-    : `reply-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  history.unshift({
-    id,
-    message,
-    tone,
-    context: context.trim() ? context : null,
-    replies,
-    created_at: new Date().toISOString(),
-  });
-  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history.slice(0, 30)));
+  const { error } = await supabase
+    .from('reply_history')
+    .insert({
+      message,
+      tone,
+      context: context.trim() ? context : null,
+      replies,
+    });
+  if (error) throw error;
 }
 
 export async function fetchHistory(limit = 30): Promise<HistoryEntry[]> {
-  return readStoredHistory()
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-    .slice(0, limit);
+  const { data, error } = await supabase
+    .from('reply_history')
+    .select('id, message, tone, context, replies, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function deleteHistoryEntry(id: string): Promise<void> {
-  const history = readStoredHistory().filter((entry) => entry.id !== id);
-  window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+  const { error } = await supabase.from('reply_history').delete().eq('id', id);
+  if (error) throw error;
 }
 
 export interface GenerateResult {
@@ -92,12 +72,11 @@ export async function generateReplies(options: {
   let response: Response;
   try {
     response = await fetch(
-      `${supabaseUrl}/functions/v1/generate-replies`,
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-replies`,
       {
         method: 'POST',
         headers: {
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ message, tone, context, count }),

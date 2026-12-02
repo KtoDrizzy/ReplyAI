@@ -122,17 +122,14 @@ function App() {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-lg dark:border-slate-800 dark:bg-slate-950/80">
         <div className="mx-auto flex max-w-md items-center justify-between px-4 py-3 sm:max-w-2xl">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-[14px] bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 shadow-lg shadow-indigo-600/25 ring-1 ring-white/20">
-              <MessageCircle className="h-[21px] w-[21px] text-white" strokeWidth={2.2} />
-              <Sparkles className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-white p-0.5 text-indigo-600 shadow-sm" />
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 shadow-lg shadow-primary-600/25">
+              <MessageCircle className="h-5 w-5 text-white" strokeWidth={2.2} />
             </div>
             <div>
-              <h1 className="text-[19px] font-extrabold leading-tight tracking-[-0.04em]">
-                Reply<span className="bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">AI</span>
-              </h1>
-              <p className="mt-0.5 text-[11px] font-medium leading-tight tracking-wide text-slate-500 dark:text-slate-400">
-                Say it better, every time
+              <h1 className="text-lg font-bold leading-tight tracking-tight">ReplyAI</h1>
+              <p className="text-[11px] leading-tight text-slate-500 dark:text-slate-400">
+                Free AI texting assistant
               </p>
             </div>
           </div>
@@ -155,7 +152,7 @@ function App() {
         </div>
       </header>
 
-      <main className="safe-bottom mx-auto max-w-md px-4 pt-5 sm:max-w-2xl">
+      <main className="mx-auto max-w-md px-4 pb-24 pt-5 sm:max-w-2xl">
         {/* Message input */}
         <section aria-label="Message input">
           <div className="mb-2 flex items-center justify-between">
