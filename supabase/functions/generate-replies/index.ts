@@ -11,12 +11,8 @@ interface ProviderConfig {
   model: string;
 }
 
-// Fallback Groq key for when the project Secrets panel isn't available.
-// Server-side only — this file is never bundled into the browser app.
-const FALLBACK_GROQ_KEY = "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";
-
 function getProvider(): ProviderConfig | null {
-  const groqKey = Deno.env.get("GROQ_API_KEY") || FALLBACK_GROQ_KEY;
+  const groqKey = Deno.env.get("GROQ_API_KEY");
   if (groqKey) {
     return {
       name: "groq",
@@ -58,6 +54,7 @@ Deno.serve(async (req: Request) => {
     const message = typeof body?.message === "string" ? body.message.trim() : "";
     const tone = typeof body?.tone === "string" ? body.tone.slice(0, 60) : "Casual";
     const context = typeof body?.context === "string" ? body.context.slice(0, 6000) : "";
+    const styleSample = typeof body?.styleSample === "string" ? body.styleSample.slice(0, 3000) : "";
     const rawCount = Number(body?.count);
     const count = Math.min(8, Math.max(1, Number.isInteger(rawCount) ? rawCount : 5));
 
@@ -90,12 +87,15 @@ Deno.serve(async (req: Request) => {
       context
         ? `Earlier conversation for context (written by the user):\n${context}`
         : "",
+      styleSample
+        ? `Match the user's natural texting style based on these examples. Learn general style traits such as vocabulary, punctuation, capitalization, emoji use, and sentence length. Do not reuse whole sentences from the examples:\n${styleSample}`
+        : "",
       'Respond ONLY with a JSON array of strings, e.g. ["reply one","reply two"]. No markdown, numbering, or commentary.',
     ]
       .filter(Boolean)
       .join(" ");
 
-    const userPrompt = `Incoming message:\n${message}\n\nTone: ${tone}\n\nWrite ${count} distinct ${tone.toLowerCase()} replies to this exact message.`;
+    const userPrompt = `Incoming message:\n${message}\n\nTone: ${tone}\n\n${styleSample ? "Use the provided examples as a style guide." : ""}\n\nWrite ${count} distinct ${tone.toLowerCase()} replies to this exact message.`;
 
     const aiRes = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
