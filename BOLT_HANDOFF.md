@@ -131,3 +131,18 @@ The merge direction is now:
 - Preserve the original repository's useful docs and the `pre-new-model-merge-backup` branch.
 
 Read [NEW_MODEL_MERGE_PLAN.md](./NEW_MODEL_MERGE_PLAN.md) before syncing. It contains the current authoritative merge instructions and explicitly protects the newer working AI/key system.
+
+
+## Owner-only development preview requirement (December 2026)
+
+The owner wants a way for ChatGPT-assisted development to inspect the actual rendered ReplyAI preview and safe diagnostics. Any such feature must be restricted to the owner's individual account only.
+
+- Do not implement this until the newer working project has been synced and its actual auth/backend has been inspected.
+- Enforce the owner-only permission on the server for every protected request; a hidden URL or frontend-only check is not sufficient.
+- Allow only the explicitly designated owner account ID. All other accounts and signed-out visitors must be denied.
+- Keep access read-only and expose no other users' data, private messages, history, settings, credentials, API keys, auth tokens, service-role keys, secret storage, or backend configuration.
+- Do not add arbitrary code execution, shell access, unrestricted database access, or production admin controls.
+- Do not alter the newer project's working AI connection, API-key/secret storage, model configuration, backend functions, or deployment wiring to create this feature.
+- Use an existing authenticated preview-sharing mechanism if supported. Never make the preview public or weaken account security just to let an external assistant connect.
+- If the platform cannot securely grant ChatGPT preview access, preserve the security boundary and explain the limitation.
+- The detailed implementation and verification requirements are in NEW_MODEL_MERGE_PLAN.md under "Private owner-only development preview".
