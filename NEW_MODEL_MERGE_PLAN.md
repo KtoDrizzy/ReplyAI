@@ -1,120 +1,153 @@
-# ReplyAI — Newer Bolt Project Merge Plan
+# ReplyAI — Newer Working Project First, Original Feature Recovery
 
-**Purpose:** Prepare the original repository for a safe merge of the newer, reportedly working Bolt project. This document is a merge instruction set, not evidence that the newer project's source has already been inspected or merged.
+**Owner's clarified direction (December 2026):** The newer Bolt project is already the working website and working AI system. Its resolved Supabase/API-key setup is not to be changed. The purpose of the merge is to bring over anything valuable that exists in the original GitHub project but is missing from the newer project. If the newer project already contains everything needed, still sync that newer working project into the original GitHub repository so GitHub becomes its shared code home and future development can continue there.
 
-## Source of truth and safety backup
+## Source projects and safety
 
-- Original repository: https://github.com/KtoDrizzy/ReplyAI
-- Main branch: `main`
-- Pre-merge backup branch: `pre-new-model-merge-backup`
-- Existing Supabase project URL: `https://plsuytpfzfspoprlbgsk.supabase.co`
-- Existing Supabase project ref: `plsuytpfzfspoprlbgsk`
-- Existing Edge Function: `generate-replies`
+- Original GitHub repository: https://github.com/KtoDrizzy/ReplyAI
+- GitHub branch: `main`
+- Original pre-merge snapshot: `pre-new-model-merge-backup`
+- Original Supabase project (historical): `https://plsuytpfzfspoprlbgsk.supabase.co`
+- Original Edge Function (historical): `generate-replies`
 
-Treat the original repository and original Supabase project as the production foundation unless the owner explicitly approves a migration. Do not force-push, delete repository files, replace the Supabase project, reset a database, or overwrite production data.
+The backup branch was created before this merge and must remain intact. Never force-push, delete the backup, reset a database, or perform destructive changes.
 
-The backup branch is a snapshot of the original `main` branch at the time this preparation was made. Keep it intact.
+**Priority order:**
+1. Preserve the newer Bolt project's currently working website, AI generation, and resolved key/secret configuration exactly as they are.
+2. Recover original-only product features and useful code from the original GitHub repository.
+3. Put the combined/newer working project into this original GitHub repository so future work can happen from one shared repository.
+4. Continue development from that working baseline.
 
-## What is known about the newer project
+The newer Bolt project is the source of truth for the current working AI/key integration. The original GitHub project is the source of truth for identifying potentially missing original features and existing project history/docs. Do not assume the original backend must replace the newer backend.
 
-The owner reports that the newer Bolt project currently has a working website and working AI, with the modernized interface and fixes to the Groq integration. Bolt's own report stated that its newer project uses Bolt Database for accounts/data. That statement has not been independently verified against the newer source code.
+## ABSOLUTE DO-NOT-TOUCH RULE: working newer AI and key system
 
-**Do not assume Bolt Database is compatible with the original Supabase Auth, reply history, or settings.** Inspect the newer project source and identify its actual authentication provider, database, Edge Functions/server functions, AI provider, model ID, and secret-storage method before merging.
+The owner explicitly says the newer project's Supabase/API-key issue has already been resolved and wants that working system kept.
 
-The newer project's purpose is to supply the interface and fixes, not to silently replace the original users, data, or backend.
+**Do not modify, replace, migrate, refactor, or "improve" the newer project's working AI connection or its resolved Supabase/API-key/secret setup as part of this merge.**
 
-## Required final architecture
+In particular:
+- Do not replace its current AI endpoint, Edge Function, server function, provider proxy, or secret retrieval mechanism with the original repository's `generate-replies` function.
+- Do not move its key from its current working secure location.
+- Do not change its secret names, key storage table, access policies, service-role access, environment variables, model configuration, or deployment wiring.
+- Do not replace its database/auth provider with the original Supabase project just because the original used it.
+- Do not overwrite its working backend/configuration files with older versions from GitHub.
+- Do not ask the owner to re-enter, copy, expose, or rotate the working key as part of this merge.
+- Do not commit any key or secret to GitHub, frontend code, browser storage, logs, screenshots, or chat.
+- Preserve the current working AI behavior and verify it still works after the source sync.
 
-Unless the owner explicitly approves otherwise:
+You may inspect the architecture read-only to understand dependencies and avoid breaking it. If you identify a genuine security risk, explain it separately and ask before changing the working system. This merge is not authorization to change it.
 
-1. Keep the original Supabase project as the canonical backend for existing accounts and user data.
-2. Keep Supabase Auth and the existing reply-history database/RLS model.
-3. Port the newer UI and useful frontend improvements into the original React/Vite application.
-4. Port only verified AI/backend fixes. Adapt them to the original Supabase Edge Function rather than leaving the app dependent on a second, disconnected backend.
-5. Keep the Groq API key server-side only. Prefer Supabase Edge Function Secrets (`GROQ_API_KEY` and, if needed, `REPLYAI_MODEL`). Never commit keys or put them in frontend `VITE_*` variables, browser storage, logs, or prompts.
-6. Use the exact supported model ID verified from the newer project's source/config or Groq's current official model list. Do not guess or silently substitute a model.
-7. Keep the current Supabase project URL and its existing users/data. The frontend's `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` must belong to that same project.
+The exact implementation of the newer project's resolved key system has not been independently inspected in this repository. Bolt previously reported a private database-table approach after it could not use its secret-setting API, but verify the actual newer source/config rather than assuming that report is exact.
 
-If the newer project's AI only works through Bolt Database or a Bolt-hosted secret, extract the implementation pattern and adapt it to the original server-side function. Do not copy a Bolt-specific database dependency into the original app without proving it is required and preserving the original data.
+## Merge objective
 
-## Original functionality that must remain
+Do not rebuild the newer project from scratch and do not redesign or rewrite working parts unnecessarily.
 
-- Supabase email/password sign-up, sign-in, sign-out, and existing user accounts.
-- Per-user reply history: save, list, and delete, with correct Row Level Security.
+1. Inspect the complete newer Bolt project and record its current working files, backend integrations, AI/key configuration, account system, reply history, settings, and features.
+2. Inspect the original GitHub project and identify original features/files that are absent from the newer working project.
+3. Compare feature-by-feature and file-by-file.
+4. Bring across only missing original functionality and necessary supporting code, adapting it to the newer project's architecture.
+5. Keep the newer project's layout, working AI system, key setup, backend connections, and current data behavior intact.
+6. If the newer project already contains all necessary features, do not make unnecessary application-code changes. Still sync the newer working project into this original GitHub repository, preserving relevant original-only documentation and history.
+7. Once synchronized, use this repository as the shared source of truth for continued development.
+
+## Original features to check for — preserve or restore only if missing
+
+- Sign up, sign in, and sign out.
+- Existing account system and user-specific data behavior.
+- Private reply history: save, view, and delete.
 - Six tones: Casual, Funny, Flirty, Confident, Supportive, Serious.
 - Incoming message and optional conversation context.
-- Personal texting-style examples and their existing persistence behavior.
-- Five-reply generation (or existing configured count), one-tap copy, and refinements: shorter, friendlier, more confident, more natural.
-- Light/dark themes, sample messages, AI status checker, responsive mobile/iPhone layout.
-- Existing server-side rate limiting and all other original features discovered during inspection.
+- Personal texting-style examples and persistence.
+- Multiple generated replies.
+- One-tap copy.
+- Refinements: shorter, friendlier, more confident, more natural.
+- Light/dark themes.
+- Sample messages.
+- AI status display/checker (keep the newer working implementation if present).
+- Mobile-first and iPhone-friendly layout.
+- Existing rate limiting and other useful safeguards, if compatible with the newer backend.
+- Any additional original features discovered during inspection.
 
-Do not replace authentication with Bolt Database accounts unless a complete, explicitly approved migration plan preserves existing users and login access.
+Do not assume a feature is missing just because its implementation differs. Confirm the feature works in the newer project before deciding to port anything.
 
-## Merge procedure — follow in order
+## Account and data preservation
 
-### Phase 1: Inspect, do not write
+The owner wants the newer working app preserved. Before any change to authentication or data storage:
 
-1. Inspect the complete original repository on `main`.
-2. Inspect the complete newer Bolt project source, including package files, app entry points, components, auth, database, AI function, environment-variable names, and deployment configuration.
-3. Produce a file-by-file comparison: newer-only files, original-only files, and conflicting files.
-4. Identify which backend the newer project actually calls and where its provider secret is stored.
-5. Report the exact Groq model ID and how it was verified.
-6. Do not push or overwrite files during this inspection phase.
+1. Identify which auth provider and database the newer project actually uses.
+2. Identify which auth provider and database the original project uses.
+3. Determine whether the newer project already contains the accounts, history, and settings that must remain in place.
+4. Do not migrate, merge, delete, overwrite, or replace either project's user data as part of a code sync.
+5. Do not replace the newer project's current auth/database with the original Supabase setup without explicit owner approval.
+6. If original-only user data might need to be carried over, stop and propose a separate data migration plan. A GitHub code merge does not migrate database records or accounts.
 
-### Phase 2: Make a safe integration branch
+Original Supabase migrations, RLS policies, and backend files should be preserved as historical/original implementation where useful, but they must not be wired into the newer app in a way that displaces its working backend.
 
-1. Create a new branch from current `main`, for example `merge/newer-bolt-improvements`.
-2. Keep `main` and `pre-new-model-merge-backup` unchanged while integrating.
-3. Merge selectively. Preserve original-only files unless they are demonstrably obsolete and the owner approves removal.
-4. Resolve conflicts in small, reviewable groups. Do not wholesale replace the repository.
-5. Keep secrets out of GitHub. Never ask the owner to paste secrets into chat.
+## Safe GitHub synchronization procedure
 
-### Phase 3: Backend and data compatibility
+### Phase 1 — inspect the newer project first (no writes)
 
-1. Preserve the original Supabase project and existing database.
-2. Review all existing SQL migrations, RLS policies, and reply-history ownership.
-3. Investigate the known `user_id` issue: migration `20261203003005_scope_reply_history_to_users.sql` describes a default `auth.uid()`, but inspect whether the actual column default or a secure trigger exists. The client insert in `src/lib/supabase.ts` currently does not explicitly send `user_id`. Verify the live schema before making any migration.
-4. Ensure users can insert/read/delete only their own history.
-5. Ensure the frontend uses the original Supabase Auth session and original project.
-6. Adapt the newer AI implementation to the original `supabase/functions/generate-replies/index.ts` endpoint. Do not leave production generation dependent on an unrelated Bolt Database unless explicitly approved.
-7. Confirm the function's CORS, request/response contract, model configuration, rate limiting, and error handling.
-8. Never claim the AI works based only on a green UI indicator. Test an actual status request and actual generation request.
+1. Inspect the full newer Bolt project source, including package files, application entry points, components, auth, data access, AI calls, backend functions, environment-variable names, secret storage, and deployment configuration.
+2. Record the current working AI/key flow and mark every file/configuration involved as **protected — do not change**.
+3. Run/read the current app's feature list and compare it with the original repository.
+4. Produce a clear list of: (a) features already present in newer project, (b) original features genuinely missing, (c) original-only docs/config worth retaining, and (d) conflicts.
+5. Do not change the working project or its backend during this phase.
 
-### Phase 4: Verify and report
+### Phase 2 — prepare a safe GitHub sync
 
-Run, where the environment supports it:
-- `npm run typecheck`
-- `npm run lint`
-- `npm run build`
+1. Use the existing repository `KtoDrizzy/ReplyAI`; do not create a disconnected replacement repository.
+2. Keep `pre-new-model-merge-backup` unchanged.
+3. Create a new integration branch from current `main`, such as `sync/newer-working-project`.
+4. Copy/sync the newer project's current working source into that branch.
+5. Preserve original-only documentation and useful project history, including `BOLT_HANDOFF.md` and this merge plan. Keep original backend/migration files if useful for reference, but ensure the newer app does not accidentally import or invoke obsolete original backend code.
+6. Resolve each conflicting file intentionally. Newer working app/config wins for files needed to preserve its functioning behavior. Original-only features are ported only when genuinely missing and compatible.
+7. Never overwrite protected AI/key/backend configuration with old GitHub versions.
+8. Do not include any secrets, real keys, credentials, database dumps, or private user data in GitHub.
+9. Show the planned file additions/replacements/preserved files before pushing if the platform supports review. Do not force-push.
 
-Then test:
-- Sign up/sign in/sign out using the original Supabase Auth.
-- AI status check against the original Supabase function.
-- Actual generation for all six tones.
-- Each refinement action.
+### Phase 3 — restore only missing original functionality
+
+1. Implement only features confirmed missing from the newer app.
+2. Adapt any restored feature to the newer app's existing architecture and backend. Do not introduce a second conflicting auth/database/AI system.
+3. Keep the newer interface and all currently working behavior.
+4. Keep the AI/key configuration untouched.
+5. If a feature cannot be restored without changing the working AI/key system or migrating data, stop and explain the tradeoff for owner approval.
+
+### Phase 4 — verify
+
+Run available checks:
+- `npm run typecheck` (if configured)
+- `npm run lint` (if configured)
+- `npm run build` (if configured)
+
+Test the newer project's existing working behavior before and after sync:
+- AI status and a real AI generation request.
+- All six tones.
+- Reply refinements.
 - Copy.
-- Save, reload, list, and delete reply history.
-- Personal style persistence.
-- Light/dark theme.
+- Sign up/sign in/sign out, where test accounts are available.
+- Save, view, and delete history.
+- Personal style.
+- Settings and themes.
 - Mobile/iPhone layout.
-- RLS isolation between users.
-- No provider key in built frontend assets or browser network requests.
 
-If a test cannot be performed because credentials, live deployment access, or a device are unavailable, mark it **not verified**. Never report an unrun test as passed.
+Do not claim a test passed unless it was actually run. If live credentials or deployment access are unavailable, mark the test **not verified**. Never make test changes to production user data.
 
-## Deployment and synchronization rules
+## After synchronization
 
-- The merge branch is for review and preview. Do not deploy destructive database changes.
-- Once the owner approves the integration, merge the reviewed branch into `main`.
-- The owner uses Bolt for preview/deployment. Explain whether Bolt automatically syncs from GitHub or requires a manual pull/re-import; do not assume automatic two-way sync.
-- Redeploy the Supabase Edge Function separately if its source changed. A GitHub commit alone does not deploy it.
-- Existing Supabase secrets and Bolt environment variables are not stored in this repository and cannot be copied by Git sync.
-- Provide a live preview URL and clearly state what is deployed versus merely committed.
+- Push the combined newer working app to the existing GitHub repository on a review branch, then merge to `main) after checking the diff and build.
+- Confirm the exact branch and commit containing the newer app.
+- Explain how to connect/reopen that repository in the original Bolt workspace.
+- Do not assume Bolt auto-syncs in both directions. State whether a manual pull/re-import is needed.
+- Do not redeploy or modify the newer AI/key backend unless required and explicitly approved.
+- A GitHub code sync does not transfer private secrets, database records, user accounts, or deployment settings. Preserve those in their existing working service.
 
 ## Owner constraints
 
-The owner works from an iPhone, has no computer, and does not code. Perform repository work directly where possible. Give only one simple account/secret/permission step at a time when owner action is unavoidable. Do not ask them to inspect code or troubleshoot logs manually.
+The owner works from an iPhone, has no computer, and does not code. Perform repository work directly where possible. Give one simple account/permission step at a time only when owner action is unavoidable. Do not ask the owner to inspect code or troubleshoot logs manually.
 
 ## Definition of done
 
-One cohesive ReplyAI app combines the newer project's improved interface and verified AI fixes with the original project's complete feature set, original Supabase authentication and data, and secure server-side AI configuration. The original backup remains untouched, the reviewed changes are in GitHub, the preview is accessible on iPhone, and test results are honest and explicit.
+The newer working ReplyAI remains intact, including its resolved Supabase/API-key/AI system. Any genuinely missing original features are added without disrupting that system. The resulting working project is synchronized into `KtoDrizzy/ReplyAI`, with a preserved pre-merge backup, no leaked secrets, a usable live preview, and honest test results. If no original features are missing, the newer app is still synchronized to GitHub and becomes the baseline for future development.
