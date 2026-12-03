@@ -109,3 +109,10 @@ Before modifying:
 7. Provide a live preview URL the user can open on iPhone. Explain exactly how GitHub changes sync to the preview and how the user can return to Bolt later without losing commits.
 
 Do not claim a test passed unless it was actually run. Do not say the model is connected until a real authenticated status check and generation request both succeed.
+
+
+## Newer Bolt project merge instructions
+
+A separate, more detailed merge plan is now maintained in [NEW_MODEL_MERGE_PLAN.md](./NEW_MODEL_MERGE_PLAN.md). Read it before importing or synchronizing the newer Bolt project.
+
+A safety snapshot of the original repository was created on branch `pre-new-model-merge-backup`. Do not modify or delete that branch. Do not replace the original Supabase backend with Bolt Database without the owner's explicit approval. The newer project's source has not yet been independently inspected, so its exact model ID, backend, and secret-storage implementation must be verified before integration.
