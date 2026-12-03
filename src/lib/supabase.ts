@@ -46,6 +46,63 @@ export async function deleteHistoryEntry(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export interface AiStatus {
+  ok: boolean;
+  status: 'connected' | 'not-configured' | 'key-rejected' | 'provider-error' | 'unreachable';
+  model: string | null;
+  error?: string;
+}
+
+/**
+ * Manual AI status check — verifies the provider is configured and the key is
+ * currently accepted without consuming generation quota.
+ */
+export async function checkAiStatus(): Promise<AiStatus> {
+  let response: Response;
+  try {
+    response = await fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/generate-replies`,
+      { headers: { Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}` } },
+    );
+  } catch {
+    return {
+      ok: false,
+      status: 'unreachable',
+      model: null,
+      error: "Couldn't reach the ReplyAI service. Check your connection.",
+    };
+  }
+  try {
+    const data = await response.json();
+    if (
+      data &&
+      typeof data.ok === 'boolean' &&
+      typeof data.status === 'string' &&
+      ['connected', 'not-configured', 'key-rejected', 'provider-error', 'unreachable'].includes(data.status)
+    ) {
+      return {
+        ok: data.ok,
+        status: data.status,
+        model: typeof data.model === 'string' ? data.model : null,
+        error: typeof data.error === 'string' ? data.error : undefined,
+      };
+    }
+    return {
+      ok: false,
+      status: 'unreachable',
+      model: null,
+      error: 'The status service returned an unexpected response.',
+    };
+  } catch {
+    return {
+      ok: false,
+      status: 'unreachable',
+      model: null,
+      error: 'The status service returned an unreadable response.',
+    };
+  }
+}
+
 export interface GenerateResult {
   replies: string[];
   model: string;

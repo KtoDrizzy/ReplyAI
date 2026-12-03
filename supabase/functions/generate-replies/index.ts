@@ -73,6 +73,53 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
 
+  // Manual AI status check: verifies the provider is configured AND the key is
+  // currently accepted, without using any generation quota. Used by the
+  // in-app "Check AI status" button.
+  if (req.method === "GET") {
+    const provider = getProvider();
+    if (!provider) {
+      return json(200, {
+        ok: false,
+        status: "not-configured",
+        model: null,
+        error:
+          "No AI model is connected. Add a free Groq API key (console.groq.com, no credit card) as GROQ_API_KEY in Secrets, or send it in chat to add directly.",
+      });
+    }
+    try {
+      const modelsRes = await fetch(`${provider.baseUrl}/models`, {
+        headers: { Authorization: `Bearer ${provider.apiKey}` },
+      });
+      if (modelsRes.ok) {
+        return json(200, { ok: true, status: "connected", model: provider.model });
+      }
+      if (modelsRes.status === 401 || modelsRes.status === 403) {
+        return json(200, {
+          ok: false,
+          status: "key-rejected",
+          model: provider.model,
+          error:
+            "The AI service is rejecting the configured key (it may have been revoked). Create a fresh free key at console.groq.com/keys and add it as GROQ_API_KEY.",
+        });
+      }
+      return json(200, {
+        ok: false,
+        status: "provider-error",
+        model: provider.model,
+        error: `The AI service returned an unexpected response (${modelsRes.status}). It may be temporarily down.`,
+      });
+    } catch (err) {
+      console.error("Status check error:", err);
+      return json(200, {
+        ok: false,
+        status: "unreachable",
+        model: provider.model,
+        error: "Couldn't reach the AI service right now. It may be down or the connection blocked.",
+      });
+    }
+  }
+
   try {
     if (req.method !== "POST") {
       return json(405, { error: "Method not allowed." });
