@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
         status: "not-configured",
         model: null,
         error:
-          "No AI model is connected. The deployed ReplyAI function cannot see the GROQ_API_KEY secret. Check that the secret is saved in the same Supabase project as this function, then redeploy the function.",
+          "No AI model is connected. Add a free Groq API key (console.groq.com, no credit card) as GROQ_API_KEY in Secrets, or send it in chat to add directly.",
       });
     }
     try {

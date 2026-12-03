@@ -1,12 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-
-// Safe diagnostic: expose only the configured Supabase host, never the anon key.
-export const supabaseProjectHost = (() => {
-  try { return new URL(supabaseUrl).host; } catch { return 'Missing or invalid VITE_SUPABASE_URL'; }
-})();
-export const supabaseProjectMatchesExpected = supabaseProjectHost === 'plsuytpfzfspoprlbgsk.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);

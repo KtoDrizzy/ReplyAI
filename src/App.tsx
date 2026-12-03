@@ -19,20 +19,15 @@ import {
   RotateCcw,
   ShieldCheck,
   ShieldX,
-  LogOut,
 } from 'lucide-react';
 import { TONES, type Tone } from '@/lib/tones';
 import { useTheme } from '@/lib/useTheme';
-import { AuthPanel } from '@/AuthPanel';
 import {
   saveGeneration,
   fetchHistory,
   deleteHistoryEntry,
   generateReplies,
   checkAiStatus,
-  supabase,
-  supabaseProjectHost,
-  supabaseProjectMatchesExpected,
   type GenerateError,
   type HistoryEntry,
   type AiStatus,
@@ -82,8 +77,6 @@ const STATUS_META: Record<
 
 function App() {
   const { theme, toggle } = useTheme();
-  const [session, setSession] = useState<import('@supabase/supabase-js').Session | null>(null);
-  const [sessionLoading, setSessionLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [context, setContext] = useState('');
   const [showContext, setShowContext] = useState(false);
@@ -112,25 +105,6 @@ function App() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [statusChecking, setStatusChecking] = useState(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setSessionLoading(false);
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  async function handleSignOut() {
-    await supabase.auth.signOut();
-    setReplies([]);
-    setError(null);
-  }
 
   async function handleCheckStatus() {
     setStatusChecking(true);
@@ -228,18 +202,6 @@ function App() {
     [replies, generating, error],
   );
 
-  if (sessionLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <RefreshCw className="h-6 w-6 animate-spin text-primary-600" />
-      </div>
-    );
-  }
-
-  if (!session) {
-    return <AuthPanel onSignedIn={() => setSessionLoading(false)} />;
-  }
-
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -270,13 +232,6 @@ function App() {
               className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
-            <button
-              onClick={handleSignOut}
-              aria-label="Sign out"
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-            >
-              <LogOut className="h-5 w-5" />
             </button>
           </div>
         </div>
@@ -320,13 +275,6 @@ function App() {
             {statusChecking ? '...' : 'Tap'}
           </span>
         </button>
-        <div className="mt-2 rounded-lg border border-slate-200/70 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
-          <span className="font-semibold">Connection diagnostic:</span>{' '}
-          {supabaseProjectHost}
-          <span className={supabaseProjectMatchesExpected ? 'ml-2 font-semibold text-green-700 dark:text-green-400' : 'ml-2 font-semibold text-amber-700 dark:text-amber-400'}>
-            {supabaseProjectMatchesExpected ? 'Correct project' : 'Project mismatch — check Bolt configuration'}
-          </span>
-        </div>
       </div>
 
       <main className="mx-auto max-w-md px-4 pb-24 pt-5 sm:max-w-2xl">
