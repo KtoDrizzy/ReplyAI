@@ -31,6 +31,8 @@ import {
   generateReplies,
   checkAiStatus,
   supabase,
+  supabaseProjectHost,
+  supabaseProjectMatchesExpected,
   type GenerateError,
   type HistoryEntry,
   type AiStatus,
@@ -318,6 +320,13 @@ function App() {
             {statusChecking ? '...' : 'Tap'}
           </span>
         </button>
+        <div className="mt-2 rounded-lg border border-slate-200/70 bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
+          <span className="font-semibold">Connection diagnostic:</span>{' '}
+          {supabaseProjectHost}
+          <span className={supabaseProjectMatchesExpected ? 'ml-2 font-semibold text-green-700 dark:text-green-400' : 'ml-2 font-semibold text-amber-700 dark:text-amber-400'}>
+            {supabaseProjectMatchesExpected ? 'Correct project' : 'Project mismatch — check Bolt configuration'}
+          </span>
+        </div>
       </div>
 
       <main className="mx-auto max-w-md px-4 pb-24 pt-5 sm:max-w-2xl">
