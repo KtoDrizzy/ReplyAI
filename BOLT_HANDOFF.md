@@ -146,3 +146,10 @@ The owner wants a way for ChatGPT-assisted development to inspect the actual ren
 - Use an existing authenticated preview-sharing mechanism if supported. Never make the preview public or weaken account security just to let an external assistant connect.
 - If the platform cannot securely grant ChatGPT preview access, preserve the security boundary and explain the limitation.
 - The detailed implementation and verification requirements are in NEW_MODEL_MERGE_PLAN.md under "Private owner-only development preview".
+
+
+## Broader product vision
+
+Before proposing major new features, read the "ReplyAI product roadmap — broader vision and future improvements" section in NEW_MODEL_MERGE_PLAN.md. It covers launch-quality foundations, personalization, richer texting assistance, PWA convenience, the long-term native iPhone/share-extension/custom-keyboard direction, responsible operations, and feature acceptance criteria.
+
+Treat it as a prioritized roadmap, not a request to build everything immediately. Stabilize and preserve the newer working project first. Do not let future native iOS ambitions delay the web launch. The owner's long-term goal is convenient use while texting in other apps, but iOS permissions and keyboard-extension restrictions must be respected.
