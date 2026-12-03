@@ -163,3 +163,27 @@ The following isolated TypeScript modules were added to the repository and shoul
 - `src/lib/reply-intents.ts`: reusable reply-intent catalogue (natural reply, continue conversation, answer, decline, apologize, support, set boundary, clarify, flirt, end conversation) and prompt-guidance helper.
 
 These modules intentionally do not change the current App UI, authentication, database, AI endpoint, provider key handling, or backend. They are safe building blocks, not yet user-visible features. After syncing the newer project, inspect its architecture and integrate them into its existing settings and generation flow without replacing its working AI/key implementation. If a preference is sent to the model, pass it as optional user preference context and continue treating incoming messages as untrusted content.
+
+
+## Additional prebuilt application modules
+
+The following provider-agnostic modules have now also been added under `src/lib/`:
+
+- `screenshot-import.ts`: image type/size validation, local preview lifecycle, injectable OCR adapter, cancellation handling, and explicit user confirmation of extracted text. OCR provider integration is intentionally pending; this module does not upload images.
+- `voice-input.ts`: browser speech-recognition adapter with feature detection, start/stop/cancel controls, interim/final transcript callbacks, and user-readable error mapping. It does not record in the background or store audio.
+- `reply-favorites.ts`: account-namespaced saved reply storage with validation, list/save/delete/clear operations, and a bounded collection.
+- `generation-context.ts`: provider-agnostic generation context preparation, user-selected intent and personalization guidance, input limits, and explicit handling of quoted content as untrusted. It does not call or modify the AI endpoint.
+- `feedback.ts`: opt-in, privacy-minimized quality feedback model and local adapter. It stores rating/reason/tone/intent only, never message or reply text.
+- `browser-capabilities.ts`: progressive-enhancement detection plus clipboard and native-share helpers. Detection does not request permissions.
+
+### Integration still required after the newer source is available
+
+1. Inspect the newer app's auth identity and use its authenticated user ID when calling account-scoped storage helpers.
+2. Add UI controls for personalization, reply intent, saved replies, and feedback.
+3. Connect `prepareGenerationContext` to the existing generation request without changing its URL, model, key handling, backend, or secret storage.
+4. Choose and integrate OCR in the existing approved architecture; require user review before generation.
+5. Add a user-initiated voice input control and gracefully fall back when browser speech recognition is unavailable.
+6. Decide whether favorites/preferences/feedback should remain device-local or move to the existing authenticated database. Do not add migrations or change database policies until the newer schema and account model are inspected.
+7. Add tests and run the actual project build/typecheck after the newer package manifest and tooling are synchronized.
+
+These modules are intentionally isolated foundations. They are not yet wired into the visible app, and no build/test result is claimed. Do not replace or refactor the newer project's working AI/key/backend/auth/deployment system to integrate them.
