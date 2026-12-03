@@ -151,3 +151,33 @@ The owner works from an iPhone, has no computer, and does not code. Perform repo
 ## Definition of done
 
 The newer working ReplyAI remains intact, including its resolved Supabase/API-key/AI system. Any genuinely missing original features are added without disrupting that system. The resulting working project is synchronized into `KtoDrizzy/ReplyAI`, with a preserved pre-merge backup, no leaked secrets, a usable live preview, and honest test results. If no original features are missing, the newer app is still synchronized to GitHub and becomes the baseline for future development.
+
+
+## Private owner-only development preview (new requirement)
+
+The owner wants ChatGPT-assisted development to inspect the actual rendered ReplyAI preview and diagnostics. This must be implemented only after the newer working project has been synchronized and its actual auth/backend architecture has been inspected.
+
+### Access boundary — owner account only
+
+- The development preview, diagnostics, and any development-only controls must be restricted to the owner's own authenticated ReplyAI account.
+- Do not rely on an obscure URL, frontend-only route guard, client-side user ID check, or a shared secret embedded in the browser.
+- Enforce authorization server-side on every protected request using the existing newer project's authenticated session and trusted server-side identity.
+- Allow only the explicitly designated owner account ID. Do not grant access to all signed-in users.
+- Deny access by default when signed out, when the session is invalid, or when the owner identity cannot be verified.
+- Do not expose another user's messages, history, profile, settings, account details, or private data through preview/diagnostic endpoints.
+- Do not expose AI provider keys, Supabase service-role credentials, secret-table contents, environment values, auth tokens, or private backend configuration.
+- Keep the preview read-only. No endpoint may change production data, account settings, secrets, AI configuration, or deployment settings.
+- Do not add remote shell, arbitrary code execution, unrestricted database queries, or general-purpose admin access.
+- Do not create a public preview URL. Use the platform's authenticated preview/share mechanism if available; if ChatGPT cannot authenticate to that mechanism, explain the limitation rather than weakening access controls.
+- Keep this feature separate from the working AI generation/key system. Do not modify its endpoint, secret storage, model settings, backend function, or deployment wiring to implement preview access.
+
+### Implementation sequence
+
+1. First sync the newer working project into this repository and inspect its actual auth provider and account identity model.
+2. Ask the owner to identify/confirm the exact account that should be the sole authorized owner if it is not unambiguously available from trusted project configuration. Never guess an account ID.
+3. Add a server-verified owner allowlist using a non-secret account identifier stored in the platform's supported server-side configuration. Never hardcode a guessed ID or trust a client-supplied ID.
+4. Add only minimal read-only preview/diagnostic functionality that the platform actually supports. Prefer the platform's own authenticated preview sharing over building a custom remote browser.
+5. Verify that a second ordinary account and a signed-out visitor are both denied, and that the owner account can access only its own preview/diagnostics.
+6. If the hosting platform cannot securely expose the preview to ChatGPT, stop at the secure owner-only preview and provide the supported manual connection step. Do not weaken authentication to make a link work.
+
+Do not implement this against the original GitHub auth code before the newer working project is synced. Its current auth/backend may differ, and the newer project remains authoritative.
