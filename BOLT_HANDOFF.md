@@ -116,3 +116,18 @@ Do not claim a test passed unless it was actually run. Do not say the model is c
 A separate, more detailed merge plan is now maintained in [NEW_MODEL_MERGE_PLAN.md](./NEW_MODEL_MERGE_PLAN.md). Read it before importing or synchronizing the newer Bolt project.
 
 A safety snapshot of the original repository was created on branch `pre-new-model-merge-backup`. Do not modify or delete that branch. Do not replace the original Supabase backend with Bolt Database without the owner's explicit approval. The newer project's source has not yet been independently inspected, so its exact model ID, backend, and secret-storage implementation must be verified before integration.
+
+
+## Owner clarification — newer working project is authoritative for AI/key setup
+
+The owner has clarified that the newer Bolt project already has a working website and AI, and that its Supabase/API-key issue is resolved. **Do not touch or replace that working AI connection, key/secret storage, backend function, model configuration, or deployment wiring during the merge.** The earlier instructions in this handoff that recommend adapting the newer AI implementation to the original Supabase Edge Function are superseded by the more recent owner direction.
+
+The merge direction is now:
+- Treat the newer Bolt project as the working application baseline.
+- Inspect the original GitHub project only to identify features and useful files that the newer project genuinely lacks.
+- Restore only missing original features, adapting them to the newer project's existing architecture.
+- If the newer project already has everything, still sync its source into this original GitHub repository so GitHub becomes the shared source of truth for future work.
+- Preserve the newer project's existing accounts/data/backend as they are. Do not replace its auth/database or migrate data without explicit approval.
+- Preserve the original repository's useful docs and the `pre-new-model-merge-backup` branch.
+
+Read [NEW_MODEL_MERGE_PLAN.md](./NEW_MODEL_MERGE_PLAN.md) before syncing. It contains the current authoritative merge instructions and explicitly protects the newer working AI/key system.
