@@ -487,3 +487,50 @@ For every new feature, confirm:
 - It can be tested without modifying real users' production data.
 - Existing AI generation, key storage, auth, history, and deployment remain intact unless the owner explicitly approves a separate change.
 - The change is documented and can be rolled back safely.
+
+
+---
+
+## Owner priority — minimize Bolt work and preserve its token budget
+
+The owner is working from an iPhone, has no coding experience, and wants the ChatGPT/GitHub workflow to carry as much of the development as possible. **Do not spend Bolt tokens on work that can be completed safely in GitHub by the coding assistant.**
+
+### Division of work
+
+**ChatGPT / GitHub assistant should do as much as possible directly in the repository:**
+- Inspect and understand all available source files before editing.
+- Compare original features with the newer synced app and identify actual gaps.
+- Port and integrate compatible missing features into the newer app architecture.
+- Build and refine the interface, responsive behavior, accessibility, error states, validation, and user-facing copy.
+- Add tests and configuration only when compatible with the newer project's actual tooling.
+- Review security boundaries, account scoping, privacy, and data handling.
+- Update documentation, changelog, and this handoff as work progresses.
+- Make small, reviewable commits on a working branch; preserve the backup branch and never force-push.
+- Re-read changed files and inspect diffs after each logical change.
+- Avoid unnecessary dependencies and avoid touching protected AI/key/backend/auth/deployment files.
+
+**Bolt should be used only for tasks that require Bolt's own environment or cannot be performed through GitHub:**
+1. Open/import the newer working project and perform the one-time source synchronization to the existing GitHub repository/review branch.
+2. Resolve any platform-specific GitHub connection or import permission that only the owner can approve.
+3. Provide or refresh the live Bolt preview when the GitHub-hosted preview cannot do so.
+4. Run the actual project build/typecheck/lint and browser preview checks if those cannot be run elsewhere; report exact output rather than making broad claims.
+5. Perform only any final platform-specific deployment action that the owner explicitly approves.
+
+Do not ask Bolt to redesign, rewrite, rebuild, refactor, or independently implement the roadmap by default. Do not ask it to re-solve the working AI connection or API-key setup. Do not spend tokens asking it to explain code that can be inspected from GitHub. If ChatGPT can safely make a repository change, it should make that change directly and leave Bolt out of it.
+
+### Minimal synchronization request
+
+When the newer project is ready to sync, give Bolt this single instruction:
+
+> Read this complete BOLT_HANDOFF.md. The newer project currently open in Bolt is the authoritative working app. Preserve its working AI connection, Supabase/API-key handling, backend functions, model configuration, authentication/data backend, and deployment wiring exactly as they are. Do not rebuild or redesign the app and do not implement roadmap features. Compare the newer project with the original repository only to identify missing files/features, then synchronize the newer project's current source into KtoDrizzy/ReplyAI on a new review branch, preserving this handoff and the pre-new-model-merge-backup branch. Do not include secrets or user data. Show the file conflict summary and resulting branch/commit. Stop after synchronization; ChatGPT will handle the remaining repository development. Only run platform-specific checks that ChatGPT cannot run through GitHub, and report exact results.
+
+### Working rules after synchronization
+
+- Treat the synced newer app as the source of truth; do not reintroduce old app files wholesale.
+- Before changing code, inspect the newer package manifest, entry points, auth/session handling, AI request path, data layer, and deployment configuration.
+- Mark the AI/key/backend/auth/deployment files as protected and avoid editing them unless a specific integration demonstrably requires it and the owner approves.
+- Integrate the prepared `src/lib/` modules only where useful; do not add dead UI or pretend an unconnected helper is a finished feature.
+- Make all safe code/documentation/test improvements directly in GitHub, with small commits and clear summaries.
+- Keep a short list of genuinely unavoidable owner/Bolt actions. Do not send the owner a long technical checklist.
+- Never claim a feature is complete until it is connected to the app, tested, and usable in the preview.
+- If a build or test requires the Bolt runtime, ask Bolt to run only that specific check after the code is prepared; do not hand the implementation back to Bolt.
