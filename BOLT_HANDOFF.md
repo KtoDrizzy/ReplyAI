@@ -534,3 +534,22 @@ When the newer project is ready to sync, give Bolt this single instruction:
 - Keep a short list of genuinely unavoidable owner/Bolt actions. Do not send the owner a long technical checklist.
 - Never claim a feature is complete until it is connected to the app, tested, and usable in the preview.
 - If a build or test requires the Bolt runtime, ask Bolt to run only that specific check after the code is prepared; do not hand the implementation back to Bolt.
+
+
+## Owner account — full access to every feature, including paid features
+
+The owner requires their own ReplyAI account to have full privileges across the entire product, including every feature that is otherwise restricted to paid plans, subscriptions, premium tiers, or paywalls.
+
+Implementation requirements after the newer working project is synced and its real authentication/entitlement architecture is inspected:
+
+- Grant the owner's account a permanent owner-only entitlement override covering all current and future product features, including premium/paywalled features.
+- Verify the owner identity server-side on every privileged request using the authenticated session and a trusted, explicitly confirmed owner account ID. Never trust a client-supplied user ID, role, plan, or boolean flag.
+- Do not guess or hardcode an unverified owner account ID. Obtain/confirm the exact account identity when the newer project's auth information is available.
+- Keep this override separate from and do not modify the working AI connection, API-key/secret storage, model configuration, backend functions, or deployment wiring.
+- Preserve normal subscription, payment, plan limits, and paywall behavior for every other account. This is an owner entitlement, not a general bypass or a removal of monetization.
+- Apply the entitlement consistently to both UI visibility and server-side/API authorization. Hiding a paywall in the frontend alone is not sufficient.
+- Ensure the owner can access features even if those features are otherwise premium-only, without requiring the owner to purchase a subscription.
+- Add tests proving the designated owner receives all entitlements, ordinary users retain their actual plan entitlements, and unauthenticated/forged client requests cannot claim owner privileges.
+- Document the owner override and its secure configuration. Never expose secrets or grant broad admin/database access as a side effect.
+
+Do not implement this against the original repository's old auth system. Wait until the newer project has been synced and the actual account/entitlement model is inspected, then implement the smallest secure change compatible with that architecture.
