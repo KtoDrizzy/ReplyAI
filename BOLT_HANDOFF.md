@@ -187,3 +187,6 @@ The following provider-agnostic modules have now also been added under `src/lib/
 7. Add tests and run the actual project build/typecheck after the newer package manifest and tooling are synchronized.
 
 These modules are intentionally isolated foundations. They are not yet wired into the visible app, and no build/test result is claimed. Do not replace or refactor the newer project's working AI/key/backend/auth/deployment system to integrate them.
+
+
+- `user-data-controls.ts`: export and delete helpers for the known ReplyAI browser-local personalization, favorites, and feedback records for one authenticated user. It never clears all browser storage or claims to delete server-side data.
