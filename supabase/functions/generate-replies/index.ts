@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
         status: "not-configured",
         model: null,
         error:
-          "No AI model is connected. Add a free Groq API key (console.groq.com, no credit card) as GROQ_API_KEY in Secrets, or send it in chat to add directly.",
+          "No AI provider is configured. Add GROQ_API_KEY in this Supabase project Edge Function Secrets, then redeploy generate-replies.",
       });
     }
     try {
@@ -92,6 +92,18 @@ Deno.serve(async (req: Request) => {
         headers: { Authorization: `Bearer ${provider.apiKey}` },
       });
       if (modelsRes.ok) {
+        const modelData = await modelsRes.json();
+        const availableModels = Array.isArray(modelData?.data)
+          ? modelData.data.map((item: { id?: unknown }) => item?.id).filter((id: unknown): id is string => typeof id === "string")
+          : [];
+        if (!availableModels.includes(provider.model)) {
+          return json(200, {
+            ok: false,
+            status: "provider-error",
+            model: provider.model,
+            error: 'The API key is valid, but the configured model "' + provider.model + '" is not available to this Groq account. Set REPLYAI_MODEL to an active model ID from https://console.groq.com/docs/models.',
+          });
+        }
         return json(200, { ok: true, status: "connected", model: provider.model });
       }
       if (modelsRes.status === 401 || modelsRes.status === 403) {
@@ -214,6 +226,12 @@ Deno.serve(async (req: Request) => {
         return json(502, {
           code: "AI_AUTH_FAILED",
           error: "The AI service rejected the configured API key. Check the GROQ_API_KEY secret.",
+        });
+      }
+      if (aiRes.status === 404 || aiRes.status === 400) {
+        return json(502, {
+          code: "AI_MODEL_UNAVAILABLE",
+          error: 'The configured AI model "' + provider.model + '" is unavailable or incompatible. Update the server-side REPLYAI_MODEL setting to an active Groq chat model.',
         });
       }
       if (aiRes.status === 429) {
