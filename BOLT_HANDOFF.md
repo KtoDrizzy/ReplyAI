@@ -35,7 +35,7 @@ Existing product features to preserve:
 - SQL migrations: supabase/migrations/
 - AI provider currently implemented: Groq, with optional OpenAI fallback.
 - Frontend expects VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY at build time.
-- Edge Function reads GROQ_API_KEY (or OPENAI_API_KEY) from server-side environment secrets.
+- Edge Function reads GROQ_API_KEY (or OPENAI_API_KEY) from server-side environment secrets. Groq model selection is configurable with the server-side REPLYAI_MODEL secret; the current safe default is `openai/gpt-oss-120b`, which Groq currently lists as a production model.
 - Do not put any AI provider key in frontend code, Vite VITE_* variables, GitHub, browser storage, or chat. The provider key must remain server-side.
 
 ## Current reported blocker
@@ -54,7 +54,7 @@ GitHub source currently has a GET handler in generate-replies/index.ts that retu
 2. Check environment configuration. Confirm VITE_SUPABASE_URL points to the intended Supabase project and VITE_SUPABASE_ANON_KEY belongs to that same project. Never display or log the anon key or provider key.
 3. Compare the frontend's configured project with the Supabase project where generate-replies is deployed. Add a safe diagnostic that displays only the project hostname/ref, never keys.
 4. Confirm the deployed Edge Function matches the current GitHub source and that its GET status route works. Deploy the function to the correct project if needed.
-5. Keep GROQ_API_KEY only in server-side function secrets. Test it server-side with a status request and one generation request. Do not expose the key in frontend bundles.
+5. Keep GROQ_API_KEY only in server-side function secrets. Test it server-side with a status request and one generation request. Do not expose the key in frontend bundles. The current GitHub Edge Function now checks that the configured model ID actually appears in Groq's `/models` response before reporting `connected`; it also returns a clear model-unavailable diagnostic. Set `REPLYAI_MODEL` server-side to the exact active chat model selected for the newer project, if known. Do not guess the model ID.
 6. Review and repair the database migrations and authentication/RLS behavior.
 7. Run npm run typecheck, npm run lint, and npm run build. Fix all errors before claiming success.
 8. Test the full user journey on mobile: sign up/sign in, check AI status, generate replies, refine, copy, view history, delete history, sign out, and sign back in.
@@ -77,3 +77,35 @@ The user is working from an iPhone, has no computer, has no coding experience, a
 ## Security note
 
 A previously shared Groq key was reported as auto-revoked. Never reuse it. The current secret value is not available in this repository and cannot be copied from GitHub. The user must enter a fresh provider key into a secure server-side secret manager when the new deployment is ready.
+
+
+## Model integration update (December 2, 2026)
+
+The exact model ID selected by the separate/new Bolt project was not present in the conversation or repository handoff, so it must not be invented. The current backend is ready for a model change through the server-side `REPLYAI_MODEL` setting, without editing frontend code. Groq's official supported-models page currently lists `openai/gpt-oss-120b` as a production model; this remains the current default unless a different exact model ID is confirmed.
+
+The Edge Function was updated in GitHub to:
+- Validate that the configured Groq model is actually returned by Groq's authenticated `/models` endpoint before reporting AI as connected.
+- Show a specific diagnostic if the API key works but the configured model is not available.
+- Return a clear model-unavailable error during generation instead of a generic upstream error.
+- Remove wording that suggested users should send API keys in chat.
+
+Official model reference: https://console.groq.com/docs/models
+
+This GitHub change is not automatically deployed to Supabase. The deployed Edge Function must be redeployed after syncing/pulling the repository.
+
+## Instructions for any AI coding agent taking over
+
+Use this repository as the source of truth: `KtoDrizzy/ReplyAI`, branch `main`. Do not rebuild from a blank template, replace Supabase Auth with a different auth system, discard migrations, or create a second database. First inspect the whole repository and compare it with the live preview/current app. Preserve all existing functionality and existing user data.
+
+The user needs the agent to make changes and provide a working live preview on an iPhone browser. Import/connect this GitHub repository directly if the platform supports it. Work in small, reviewable changes and commit changes back to `main` (or a clearly named branch and PR if direct main writes are not supported). Do not ask the user to copy code between files.
+
+Before modifying:
+1. Identify the currently selected Groq model in the newer app, if it is available in that app's source/configuration. Report the exact model ID. If unavailable, independently select a current production chat model from Groq's official models page and state the exact ID; do not use deprecated or preview-only IDs for production.
+2. Integrate that model into the existing Supabase Edge Function using the server-side `REPLYAI_MODEL` setting. Keep the provider key in Supabase Edge Function Secrets. Never place secrets in frontend code, GitHub, browser storage, screenshots, prompts, or chat transcripts.
+3. Compare the newer app's layout with the current app and port the visual improvements into the existing React app without removing features listed above.
+4. Keep the existing Supabase project URL and data. Confirm frontend environment values point to the same Supabase project where the Edge Function is deployed.
+5. Inspect every migration and verify authentication, per-user history ownership, and RLS. Specifically investigate the `user_id` default/trigger issue described above.
+6. Run typecheck, lint, build, and real mobile browser tests. Test AI status and a real generation request using the configured model, all tones, refinements, sign-up/sign-in, history save/read/delete, and sign-out/sign-in.
+7. Provide a live preview URL the user can open on iPhone. Explain exactly how GitHub changes sync to the preview and how the user can return to Bolt later without losing commits.
+
+Do not claim a test passed unless it was actually run. Do not say the model is connected until a real authenticated status check and generation request both succeed.
