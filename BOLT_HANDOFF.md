@@ -153,3 +153,13 @@ The owner wants a way for ChatGPT-assisted development to inspect the actual ren
 Before proposing major new features, read the "ReplyAI product roadmap — broader vision and future improvements" section in NEW_MODEL_MERGE_PLAN.md. It covers launch-quality foundations, personalization, richer texting assistance, PWA convenience, the long-term native iPhone/share-extension/custom-keyboard direction, responsible operations, and feature acceptance criteria.
 
 Treat it as a prioritized roadmap, not a request to build everything immediately. Stabilize and preserve the newer working project first. Do not let future native iOS ambitions delay the web launch. The owner's long-term goal is convenient use while texting in other apps, but iOS permissions and keyboard-extension restrictions must be respected.
+
+
+## New reusable product code added before the newer-project sync
+
+The following isolated TypeScript modules were added to the repository and should be preserved during synchronization:
+
+- `src/lib/replyai-personalization.ts`: typed user-selected writing preferences (length, emoji use, formality, humor, style strength, punctuation/slang preferences, custom instructions), account-namespaced local preference storage, safe normalization, clear/reset support, and prompt-guidance generation.
+- `src/lib/reply-intents.ts`: reusable reply-intent catalogue (natural reply, continue conversation, answer, decline, apologize, support, set boundary, clarify, flirt, end conversation) and prompt-guidance helper.
+
+These modules intentionally do not change the current App UI, authentication, database, AI endpoint, provider key handling, or backend. They are safe building blocks, not yet user-visible features. After syncing the newer project, inspect its architecture and integrate them into its existing settings and generation flow without replacing its working AI/key implementation. If a preference is sent to the model, pass it as optional user preference context and continue treating incoming messages as untrusted content.
