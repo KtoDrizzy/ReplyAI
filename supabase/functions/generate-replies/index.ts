@@ -44,6 +44,34 @@ function json(status: number, body: unknown) {
   });
 }
 
+// Hourly cap per client to protect the free AI tier. Enforced server-side via a
+// Supabase table; the browser cannot tamper with it. Fails open on internal errors.
+const HOURLY_LIMIT = 30;
+
+async function checkRateLimit(clientIp: string): Promise<boolean> {
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  if (!serviceKey || !supabaseUrl) return true;
+
+  const { createClient } = await import("npm:@supabase/supabase-js@2");
+  const admin = createClient(supabaseUrl, serviceKey);
+
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const { count, error } = await admin
+    .from("rate_limit_hits")
+    .select("id", { count: "exact", head: true })
+    .eq("client_ip", clientIp)
+    .gte("created_at", hourAgo);
+  if (error) {
+    console.error("Rate limit check failed:", error.message);
+    return true;
+  }
+  if ((count ?? 0) >= HOURLY_LIMIT) return false;
+
+  await admin.from("rate_limit_hits").insert({ client_ip: clientIp });
+  return true;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 200, headers: corsHeaders });
@@ -66,6 +94,18 @@ Deno.serve(async (req: Request) => {
     }
     if (message.length > 5000) {
       return json(413, { error: "Message is too long (maximum 5,000 characters)." });
+    }
+
+    const clientIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const allowed = await checkRateLimit(clientIp);
+    if (!allowed) {
+      return json(429, {
+        code: "RATE_LIMITED",
+        error: "You've hit the hourly generation limit (30 per hour). Try again in a little while.",
+      });
     }
 
     const provider = getProvider();
