@@ -604,3 +604,7 @@ Verification status:
 - No merge to `main`, deployment, database migration, or backend/key/auth modification has occurred.
 
 Latest source changes are committed on `bolt-sync-newer-project`; verify the current branch head through GitHub before any later merge.
+
+Build automation preparation:
+- Added `.github/workflows/ci.yml` to run `npm ci`, `npm run typecheck`, and `npm run build` on pushes to `main` / `bolt-sync-newer-project` and pull requests targeting `main`.
+- GitHub currently reports no workflow runs or commit status checks for the workflow commit, so this automation has not yet produced a build result. Do not treat the workflow file's presence as a passing build. A runtime with Actions execution or Bolt is still needed to verify it.
