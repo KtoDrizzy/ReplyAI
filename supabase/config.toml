@@ -1,3 +1,2 @@
-# Supabase config for Bolt
 [functions.generate-replies]
 verify_jwt = false

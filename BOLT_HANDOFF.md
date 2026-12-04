@@ -553,3 +553,58 @@ Implementation requirements after the newer working project is synced and its re
 - Document the owner override and its secure configuration. Never expose secrets or grant broad admin/database access as a side effect.
 
 Do not implement this against the original repository's old auth system. Wait until the newer project has been synced and the actual account/entitlement model is inspected, then implement the smallest secure change compatible with that architecture.
+
+
+## Development progress after newer-project synchronization (December 4, 2026)
+
+The newer project's source is synchronized on `bolt-sync-newer-project`. ChatGPT-assisted development has begun on that review branch only.
+
+Completed safe UI integration:
+- Added `src/components/SavedReplies.tsx` and a Saved tab.
+- Added a Save control to generated reply cards.
+- Saved replies use the existing `reply-favorites.ts` helper and are stored locally under the authenticated user's ID. They are not sent to the AI service or database.
+- Copy and remove controls are available in the Saved tab.
+
+Still pending:
+- Personalization and reply-intent modules are not connected to generation. The current Edge Function request contract accepts only message, tone, conversation context, style examples, and count. Do not pass unsupported prompt fields or change the newer working backend/key setup without explicit review.
+- Voice input, screenshot/OCR, feedback, and local-data export/deletion are not yet exposed in the UI.
+- Owner-only premium entitlement and private preview are not implemented. The owner's authenticated Supabase user ID has not been verified, and no owner ID may be guessed. Implement server-side authorization only after the real auth/backend identity source is available.
+- No build, typecheck, live preview, authenticated generation test, or mobile end-to-end test has been independently run by ChatGPT. No GitHub Actions push workflow ran for the latest commit.
+
+Latest reviewed branch commit at this update: `e14e99fd9de6da81981f10dcd6b009756631ecf6`. Keep all work on this review branch until code review and actual app checks are complete. Do not merge to `main`, deploy, or apply migrations as part of this progress update.
+
+Additional safe UI integration after the first progress note:
+- Added `LocalDataControls` to My Style, with explicit-confirmation deletion and export for the existing browser-local personalization, saved-reply, and feedback stores only.
+- The UI explicitly states that Supabase account data, server-side reply history, and saved texting-style examples are not included. No server-side deletion or database changes occur.
+
+Latest branch commit: `1cd8d1a20230f367431944d644f786333c01d785`. These changes remain unbuilt and untested in a real browser; verify the Vite build and iPhone preview before treating them as release-ready.
+
+
+## Additional feature integration progress (December 4, 2026)
+
+The review branch now includes these further UI integrations:
+- Voice typing in the composer using the existing browser SpeechRecognition adapter. It is user-started/user-stopped, does not save audio in ReplyAI, and is shown only when the browser exposes SpeechRecognition. Browser support and microphone behavior still require device testing; iOS keyboard dictation remains a fallback.
+- Ten selectable reply intents. The selected intent guidance is sent through the existing `conversationContext` field; no new request field or Edge Function/backend/key change was made.
+- Personalization settings for reply length, emoji use, formality, humor, style strength, slang, punctuation, and custom instructions. Preferences are stored locally per authenticated user and their guidance is included in the existing `conversationContext` field during generation. Existing AI endpoint contract remains unchanged.
+- Helpful/not-helpful feedback on generated replies, stored locally without message or generated reply text.
+- Native share-sheet options for generated and saved replies, with copy fallback where sharing is unsupported.
+- Composer now syncs fields when reopening a history item. Profile texting-style input is capped at the backend's existing 1,200-character limit, and missing profile values clear stale local state.
+- Local-data deletion now reloads the app after successful deletion so visible in-memory preferences are cleared too.
+
+Privacy/architecture notes:
+- No new server request fields, tables, migrations, secret handling, auth configuration, AI model selection, or Edge Function code were changed by these integrations.
+- Personalization and intent guidance travel in the existing conversation-context string, which is user-provided request context. This is a compatibility bridge, not a dedicated system-level instruction channel; validate output quality during preview before release.
+- Voice recognition availability depends on the browser and may be unavailable on iOS Safari; the UI only appears when the browser exposes the API.
+- Screenshot OCR is still not integrated because no OCR provider/adapter is configured. The existing screenshot module validates local images only and intentionally does not upload them.
+- Owner-only premium entitlement/private preview remain pending until the actual owner auth identity and trusted server-side authorization source can be verified. Do not guess an owner ID or use client-side flags.
+
+Verification status:
+- Source files and branch commits were fetched again after these edits to confirm integration points.
+- No independent Vite build, TypeScript check, unit test, browser preview, microphone test, share-sheet test, live AI request, or iPhone end-to-end test has been run. Do not call these changes release-ready until Bolt or another supported runtime verifies them.
+- No merge to `main`, deployment, database migration, or backend/key/auth modification has occurred.
+
+Latest source changes are committed on `bolt-sync-newer-project`; verify the current branch head through GitHub before any later merge.
+
+Build automation preparation:
+- Added `.github/workflows/ci.yml` to run `npm ci`, `npm run typecheck`, and `npm run build` on pushes to `main` / `bolt-sync-newer-project` and pull requests targeting `main`.
+- GitHub currently reports no workflow runs or commit status checks for the workflow commit, so this automation has not yet produced a build result. Do not treat the workflow file's presence as a passing build. A runtime with Actions execution or Bolt is still needed to verify it.
