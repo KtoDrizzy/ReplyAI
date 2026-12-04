@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { deleteFavoriteReply, listFavoriteReplies, type ReplyFavorite } from '../lib/reply-favorites';
+import { shareText } from '../lib/browser-capabilities';
 
 interface Props {
   userId: string;
@@ -24,6 +25,12 @@ export const SavedReplies = ({ userId }: Props) => {
     } catch {
       window.prompt('Copy your saved reply:', text);
     }
+  };
+
+  const share = async (text: string) => {
+    const shareAvailable = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    const shared = await shareText(text, 'ReplyAI saved reply');
+    if (!shared && !shareAvailable) await copy(text);
   };
 
   const remove = (id: string) => {
@@ -57,6 +64,9 @@ export const SavedReplies = ({ userId }: Props) => {
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => void copy(item.text)} className="h-9 px-4 rounded-xl bg-blue-600 text-white text-sm font-semibold">
                 Copy
+              </button>
+              <button type="button" onClick={() => void share(item.text)} className="h-9 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold">
+                Share
               </button>
               <button type="button" onClick={() => remove(item.id)} className="h-9 px-4 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40">
                 Remove
