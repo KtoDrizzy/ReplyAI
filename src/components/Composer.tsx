@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isVoiceInputSupported, startVoiceInput, type VoiceInputSession } from '../lib/voice-input';
+import { REPLY_INTENTS, buildReplyIntentGuidance, type ReplyIntentId } from '../lib/reply-intents';
 import { TONES, SAMPLE_MESSAGES } from '../lib/api';
 import type { Tone, GenerateParams } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -16,6 +17,7 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
   const [message, setMessage] = useState(editing?.message ?? '');
   const [context, setContext] = useState(editing?.context ?? '');
   const [tone, setTone] = useState<Tone>((editing?.tone as Tone) ?? 'Casual');
+  const [intent, setIntent] = useState<ReplyIntentId>((editing?.intent as ReplyIntentId) ?? 'natural');
   const [showAdvanced, setShowAdvanced] = useState(Boolean(editing?.context));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -83,7 +85,10 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
         body: JSON.stringify({
           message: message.trim(),
           tone,
-          conversationContext: context.trim(),
+          conversationContext: [
+            context.trim(),
+            `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
+          ].filter(Boolean).join('\n\n').slice(0, 3000),
           styleExamples: styleExamples.trim(),
           count: 5,
         }),
@@ -112,7 +117,10 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
       const params: GenerateParams = {
         message: message.trim(),
         tone,
-        conversationContext: context.trim(),
+        conversationContext: [
+          context.trim(),
+          `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
+        ].filter(Boolean).join('\n\n').slice(0, 3000),
         styleExamples: styleExamples.trim(),
       };
 
@@ -121,6 +129,7 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
         tone,
         context: params.conversationContext,
         styleExamples: params.styleExamples,
+        intent,
       });
 
       // Save to history (private to the signed-in user, enforced by the database).
@@ -205,6 +214,27 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
               }`}
             >
               {t}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pt-4">
+        <span className="block font-semibold mb-2">What kind of reply do you want?</span>
+        <div className="grid grid-cols-2 gap-2">
+          {REPLY_INTENTS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setIntent(item.id)}
+              aria-pressed={intent === item.id}
+              className={`min-h-10 px-3 py-2 rounded-xl text-left text-xs font-medium border transition-colors ${
+                intent === item.id
+                  ? 'bg-blue-600 border-blue-600 text-white'
+                  : 'bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              {item.label}
             </button>
           ))}
         </div>
