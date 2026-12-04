@@ -76,6 +76,11 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
       const { FUNCTIONS_URL } = await import('../lib/supabase');
       const { data: sessionData } = await supabase.auth.getSession();
 
+      const generationContext = [
+        context.trim(),
+        `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
+      ].filter(Boolean).join('\n\n').slice(0, 3000);
+
       const res = await fetch(FUNCTIONS_URL, {
         method: 'POST',
         headers: {
@@ -85,10 +90,7 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
         body: JSON.stringify({
           message: message.trim(),
           tone,
-          conversationContext: [
-            context.trim(),
-            `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
-          ].filter(Boolean).join('\n\n').slice(0, 3000),
+          conversationContext: generationContext,
           styleExamples: styleExamples.trim(),
           count: 5,
         }),
@@ -117,10 +119,7 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
       const params: GenerateParams = {
         message: message.trim(),
         tone,
-        conversationContext: [
-          context.trim(),
-          `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
-        ].filter(Boolean).join('\n\n').slice(0, 3000),
+        conversationContext: context.trim(),
         styleExamples: styleExamples.trim(),
       };
 
