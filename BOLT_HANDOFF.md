@@ -572,3 +572,9 @@ Still pending:
 - No build, typecheck, live preview, authenticated generation test, or mobile end-to-end test has been independently run by ChatGPT. No GitHub Actions push workflow ran for the latest commit.
 
 Latest reviewed branch commit at this update: `e14e99fd9de6da81981f10dcd6b009756631ecf6`. Keep all work on this review branch until code review and actual app checks are complete. Do not merge to `main`, deploy, or apply migrations as part of this progress update.
+
+Additional safe UI integration after the first progress note:
+- Added `LocalDataControls` to My Style, with explicit-confirmation deletion and export for the existing browser-local personalization, saved-reply, and feedback stores only.
+- The UI explicitly states that Supabase account data, server-side reply history, and saved texting-style examples are not included. No server-side deletion or database changes occur.
+
+Latest branch commit: `1cd8d1a20230f367431944d644f786333c01d785`. These changes remain unbuilt and untested in a real browser; verify the Vite build and iPhone preview before treating them as release-ready.
