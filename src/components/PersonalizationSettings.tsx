@@ -22,7 +22,7 @@ export const PersonalizationSettings = ({ userId }: Props) => {
     setNotice('');
   }, [userId]);
 
-  const update = <K extends keyof ReplyAiPersonalization>(key: K, value: ReplyAiPersonalization[K]) => {
+  const update = <K extends keyof ReplyAiPersonalization,>(key: K, value: ReplyAiPersonalization[K]) => {
     setPreferences((current) => normalizePersonalization({ ...current, [key]: value }));
     setNotice('');
   };
