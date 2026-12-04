@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { listFavoriteReplies, saveFavoriteReply, deleteFavoriteReply } from '../lib/reply-favorites';
 
 interface Props {
   replies: string[];
@@ -6,6 +7,7 @@ interface Props {
   conversationContext: string;
   styleExamples: string;
   tone: string;
+  userId: string;
 }
 
 type Direction = 'shorter' | 'friendlier' | 'confident' | 'natural';
@@ -47,18 +49,39 @@ const ReplyCard = ({
   originalMessage,
   conversationContext,
   styleExamples,
+  userId,
+  tone,
 }: {
   reply: string;
   index: number;
   originalMessage: string;
   conversationContext: string;
   styleExamples: string;
+  userId: string;
+  tone: string;
 }) => {
   const [copied, setCopied] = useState(false);
   const [refining, setRefining] = useState<Direction | null>(null);
   const [current, setCurrent] = useState(reply);
   const [error, setError] = useState('');
   const [showActions, setShowActions] = useState(false);
+  const [isSaved, setIsSaved] = useState(() => listFavoriteReplies(userId).some((item) => item.text === reply));
+
+  const toggleSaved = () => {
+    const existing = listFavoriteReplies(userId).find((item) => item.text === current);
+    if (existing) {
+      deleteFavoriteReply(userId, existing.id);
+      setIsSaved(false);
+      return;
+    }
+    try {
+      saveFavoriteReply(userId, { text: current, tone });
+      setIsSaved(true);
+      setError('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save this reply.');
+    }
+  };
 
   const handleCopy = async () => {
     const ok = await copyText(current);
@@ -157,6 +180,13 @@ const ReplyCard = ({
         </button>
         <button
           type="button"
+          onClick={toggleSaved}
+          className="h-9 px-3 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+        >
+          {isSaved ? 'Saved ★' : 'Save ☆'}
+        </button>
+        <button
+          type="button"
           onClick={() => setShowActions((v) => !v)}
           className="h-9 px-3 rounded-xl text-sm font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
         >
@@ -198,6 +228,8 @@ export const ReplyList = (props: Props) => (
           originalMessage={props.originalMessage}
           conversationContext={props.conversationContext}
           styleExamples={props.styleExamples}
+          userId={props.userId}
+          tone={props.tone}
         />
       ))}
     </ul>
