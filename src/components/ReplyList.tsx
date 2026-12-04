@@ -89,12 +89,6 @@ const ReplyCard = ({
     }
   };
 
-  const handleShare = async () => {
-    const shareAvailable = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-    const shared = await shareText(current, 'ReplyAI suggestion');
-    if (!shared && !shareAvailable) await handleCopy();
-  };
-
   const sendFeedback = (rating: ReplyFeedbackRating) => {
     const saved = saveReplyFeedback(userId, { rating, reasons: [], tone, intent });
     if (saved) setFeedbackSent(true);
@@ -109,6 +103,12 @@ const ReplyCard = ({
     } else {
       setError("Couldn't copy automatically — press and hold the reply to copy it manually.");
     }
+  };
+
+  const handleShare = async () => {
+    const shareAvailable = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    const shared = await shareText(current, 'ReplyAI suggestion');
+    if (!shared && !shareAvailable) await handleCopy();
   };
 
   const handleRefine = async (direction: Direction) => {
