@@ -28,6 +28,15 @@ export const Composer = ({ styleExamples, onGenerated, editing, userId }: Props)
   const voiceBase = useRef('');
   const voiceCommitted = useRef('');
 
+  useEffect(() => {
+    if (!editing) return;
+    setMessage(editing.message);
+    setContext(editing.context);
+    setTone((editing.tone as Tone) ?? 'Casual');
+    setIntent((editing.intent as ReplyIntentId) ?? 'natural');
+    setShowAdvanced(Boolean(editing.context));
+  }, [editing?.message, editing?.context, editing?.tone, editing?.intent]);
+
   useEffect(() => () => {
     voiceSession.current?.cancel();
     voiceSession.current = null;
