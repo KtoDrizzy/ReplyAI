@@ -11,9 +11,12 @@ export const LocalDataControls = ({ userId }: Props) => {
     );
     if (!confirmed) return;
     const ok = deleteLocalUserData(userId);
-    window.alert(ok
-      ? 'Local ReplyAI data was deleted from this device.'
-      : 'Some local data could not be deleted. Please try again.');
+    if (ok) {
+      window.alert('Local ReplyAI data was deleted from this device.');
+      window.location.reload();
+    } else {
+      window.alert('Some local data could not be deleted. Please try again.');
+    }
   };
 
   return (
