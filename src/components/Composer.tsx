@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { isVoiceInputSupported, startVoiceInput, type VoiceInputSession } from '../lib/voice-input';
 import { TONES, SAMPLE_MESSAGES } from '../lib/api';
 import type { Tone, GenerateParams } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -18,6 +19,47 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
   const [showAdvanced, setShowAdvanced] = useState(Boolean(editing?.context));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [recording, setRecording] = useState(false);
+  const voiceSession = useRef<VoiceInputSession | null>(null);
+  const voiceBase = useRef('');
+  const voiceCommitted = useRef('');
+
+  useEffect(() => () => {
+    voiceSession.current?.cancel();
+    voiceSession.current = null;
+  }, []);
+
+  const startVoice = () => {
+    setError('');
+    voiceBase.current = message.trim();
+    voiceCommitted.current = '';
+    try {
+      voiceSession.current = startVoiceInput({
+        onStart: () => setRecording(true),
+        onText: (text, isFinal) => {
+          if (isFinal) {
+            voiceCommitted.current = [voiceCommitted.current, text].filter(Boolean).join(' ').trim();
+          }
+          const transcript = [voiceBase.current, voiceCommitted.current, isFinal ? '' : text]
+            .filter(Boolean).join(' ').trim();
+          setMessage(transcript.slice(0, 4000));
+        },
+        onEnd: () => {
+          setRecording(false);
+          voiceSession.current = null;
+        },
+        onError: (message) => {
+          setError(message);
+          setRecording(false);
+          voiceSession.current = null;
+        },
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Voice typing is unavailable.');
+    }
+  };
+
+  const stopVoice = () => voiceSession.current?.stop();
 
   const handleGenerate = async () => {
     setError('');
@@ -114,6 +156,25 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
         maxLength={4000}
         className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
       />
+
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <p className="text-xs text-slate-400">Up to 4,000 characters</p>
+        {isVoiceInputSupported() && (
+          <button
+            type="button"
+            onClick={recording ? stopVoice : startVoice}
+            aria-pressed={recording}
+            className={`h-9 px-3 rounded-xl text-sm font-semibold border transition-colors ${
+              recording
+                ? 'border-red-300 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300'
+                : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+            }`}
+          >
+            {recording ? 'Stop voice typing' : '🎙 Voice type'}
+          </button>
+        )}
+      </div>
+      {recording && <p role="status" className="mt-2 text-xs text-red-600 dark:text-red-400">Listening… Tap Stop voice typing when finished.</p>}
 
       <div className="flex gap-2 overflow-x-auto py-2.5 -mx-1 px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SAMPLE_MESSAGES.map((sample) => (
