@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isVoiceInputSupported, startVoiceInput, type VoiceInputSession } from '../lib/voice-input';
 import { REPLY_INTENTS, buildReplyIntentGuidance, type ReplyIntentId } from '../lib/reply-intents';
+import { buildPersonalizationGuidance, loadPersonalization } from '../lib/replyai-personalization';
 import { TONES, SAMPLE_MESSAGES } from '../lib/api';
 import type { Tone, GenerateParams } from '../lib/api';
 import { supabase } from '../lib/supabase';
@@ -11,9 +12,10 @@ interface Props {
   styleExamples: string;
   onGenerated: (replies: string[], ctx: ActiveContext) => void;
   editing: ActiveContext | null;
+  userId: string;
 }
 
-export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
+export const Composer = ({ styleExamples, onGenerated, editing, userId }: Props) => {
   const [message, setMessage] = useState(editing?.message ?? '');
   const [context, setContext] = useState(editing?.context ?? '');
   const [tone, setTone] = useState<Tone>((editing?.tone as Tone) ?? 'Casual');
@@ -76,10 +78,14 @@ export const Composer = ({ styleExamples, onGenerated, editing }: Props) => {
       const { FUNCTIONS_URL } = await import('../lib/supabase');
       const { data: sessionData } = await supabase.auth.getSession();
 
-      const generationContext = [
-        context.trim(),
+      const personalization = loadPersonalization(userId);
+      const guidance = [
         `Requested response approach (user preference): ${buildReplyIntentGuidance(intent)}`,
-      ].filter(Boolean).join('\n\n').slice(0, 3000);
+        buildPersonalizationGuidance(personalization),
+      ].join('\n\n');
+      const availableContextLength = Math.max(0, 3000 - guidance.length - 2);
+      const generationContext = [guidance, context.trim().slice(0, availableContextLength)]
+        .filter(Boolean).join('\n\n').slice(0, 3000);
 
       const res = await fetch(FUNCTIONS_URL, {
         method: 'POST',
