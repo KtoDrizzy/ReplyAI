@@ -7,6 +7,7 @@ interface Props {
   conversationContext: string;
   styleExamples: string;
   tone: string;
+  intent: string;
   userId: string;
 }
 
@@ -51,6 +52,7 @@ const ReplyCard = ({
   styleExamples,
   userId,
   tone,
+  intent,
 }: {
   reply: string;
   index: number;
@@ -59,6 +61,7 @@ const ReplyCard = ({
   styleExamples: string;
   userId: string;
   tone: string;
+  intent: string;
 }) => {
   const [copied, setCopied] = useState(false);
   const [refining, setRefining] = useState<Direction | null>(null);
@@ -75,7 +78,7 @@ const ReplyCard = ({
       return;
     }
     try {
-      saveFavoriteReply(userId, { text: current, tone });
+      saveFavoriteReply(userId, { text: current, tone, intent });
       setIsSaved(true);
       setError('');
     } catch (err) {
@@ -230,6 +233,7 @@ export const ReplyList = (props: Props) => (
           styleExamples={props.styleExamples}
           userId={props.userId}
           tone={props.tone}
+          intent={props.intent}
         />
       ))}
     </ul>
