@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
 import { Auth } from './components/Auth';
 import { Composer } from './components/Composer';
 import { ReplyList } from './components/ReplyList';
@@ -77,7 +76,7 @@ export default function App() {
         .select('style_examples')
         .eq('id', user.id)
         .maybeSingle();
-      if (data?.style_examples) setSavedStyle(data.style_examples);
+      setSavedStyle(typeof data?.style_examples === 'string' ? data.style_examples.slice(0, 1200) : '');
     })();
   }, [user]);
 
@@ -191,6 +190,7 @@ export default function App() {
               onChange={(e) => setSavedStyle(e.target.value)}
               placeholder={'e.g.\nlol sounds good\nomw!!\ni think im gonna pass tonight, tired af'}
               rows={8}
+              maxLength={1200}
               className="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
             />
             <button
