@@ -33,6 +33,7 @@ export interface ActiveContext {
   tone: string;
   context: string;
   styleExamples: string;
+  intent?: string;
 }
 
 export default function App() {
@@ -98,6 +99,7 @@ export default function App() {
       tone: entry.tone,
       context: entry.conversation_context ?? '',
       styleExamples: entry.style_examples ?? '',
+      intent: 'natural',
     });
     setTab('compose');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -162,6 +164,7 @@ export default function App() {
                 conversationContext={activeContext.context}
                 styleExamples={activeContext.styleExamples}
                 tone={activeContext.tone}
+                intent={activeContext.intent ?? 'natural'}
                 userId={user.id}
               />
             )}
