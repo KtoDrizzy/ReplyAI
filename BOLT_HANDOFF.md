@@ -578,3 +578,29 @@ Additional safe UI integration after the first progress note:
 - The UI explicitly states that Supabase account data, server-side reply history, and saved texting-style examples are not included. No server-side deletion or database changes occur.
 
 Latest branch commit: `1cd8d1a20230f367431944d644f786333c01d785`. These changes remain unbuilt and untested in a real browser; verify the Vite build and iPhone preview before treating them as release-ready.
+
+
+## Additional feature integration progress (December 4, 2026)
+
+The review branch now includes these further UI integrations:
+- Voice typing in the composer using the existing browser SpeechRecognition adapter. It is user-started/user-stopped, does not save audio in ReplyAI, and is shown only when the browser exposes SpeechRecognition. Browser support and microphone behavior still require device testing; iOS keyboard dictation remains a fallback.
+- Ten selectable reply intents. The selected intent guidance is sent through the existing `conversationContext` field; no new request field or Edge Function/backend/key change was made.
+- Personalization settings for reply length, emoji use, formality, humor, style strength, slang, punctuation, and custom instructions. Preferences are stored locally per authenticated user and their guidance is included in the existing `conversationContext` field during generation. Existing AI endpoint contract remains unchanged.
+- Helpful/not-helpful feedback on generated replies, stored locally without message or generated reply text.
+- Native share-sheet options for generated and saved replies, with copy fallback where sharing is unsupported.
+- Composer now syncs fields when reopening a history item. Profile texting-style input is capped at the backend's existing 1,200-character limit, and missing profile values clear stale local state.
+- Local-data deletion now reloads the app after successful deletion so visible in-memory preferences are cleared too.
+
+Privacy/architecture notes:
+- No new server request fields, tables, migrations, secret handling, auth configuration, AI model selection, or Edge Function code were changed by these integrations.
+- Personalization and intent guidance travel in the existing conversation-context string, which is user-provided request context. This is a compatibility bridge, not a dedicated system-level instruction channel; validate output quality during preview before release.
+- Voice recognition availability depends on the browser and may be unavailable on iOS Safari; the UI only appears when the browser exposes the API.
+- Screenshot OCR is still not integrated because no OCR provider/adapter is configured. The existing screenshot module validates local images only and intentionally does not upload them.
+- Owner-only premium entitlement/private preview remain pending until the actual owner auth identity and trusted server-side authorization source can be verified. Do not guess an owner ID or use client-side flags.
+
+Verification status:
+- Source files and branch commits were fetched again after these edits to confirm integration points.
+- No independent Vite build, TypeScript check, unit test, browser preview, microphone test, share-sheet test, live AI request, or iPhone end-to-end test has been run. Do not call these changes release-ready until Bolt or another supported runtime verifies them.
+- No merge to `main`, deployment, database migration, or backend/key/auth modification has occurred.
+
+Latest source changes are committed on `bolt-sync-newer-project`; verify the current branch head through GitHub before any later merge.
