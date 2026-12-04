@@ -6,6 +6,7 @@ import { ReplyList } from './components/ReplyList';
 import { HistoryList } from './components/HistoryList';
 import { SavedReplies } from './components/SavedReplies';
 import { LocalDataControls } from './components/LocalDataControls';
+import { PersonalizationSettings } from './components/PersonalizationSettings';
 import { AiStatusBar } from './components/AiStatusBar';
 import { Logo } from './components/ui';
 import { supabase } from './lib/supabase';
@@ -156,6 +157,7 @@ export default function App() {
               styleExamples={savedStyle}
               onGenerated={handleGenerated}
               editing={activeContext}
+              userId={user.id}
             />
             {replies.length > 0 && activeContext && (
               <ReplyList
@@ -208,6 +210,7 @@ export default function App() {
             >
               Save my style
             </button>
+            <PersonalizationSettings userId={user.id} />
             <LocalDataControls userId={user.id} />
           </section>
         )}
