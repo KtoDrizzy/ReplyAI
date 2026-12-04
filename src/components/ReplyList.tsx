@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { listFavoriteReplies, saveFavoriteReply, deleteFavoriteReply } from '../lib/reply-favorites';
 import { saveReplyFeedback, type ReplyFeedbackRating } from '../lib/feedback';
+import { shareText } from '../lib/browser-capabilities';
 
 interface Props {
   replies: string[];
@@ -86,6 +87,12 @@ const ReplyCard = ({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save this reply.');
     }
+  };
+
+  const handleShare = async () => {
+    const shareAvailable = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+    const shared = await shareText(current, 'ReplyAI suggestion');
+    if (!shared && !shareAvailable) await handleCopy();
   };
 
   const sendFeedback = (rating: ReplyFeedbackRating) => {
@@ -188,6 +195,13 @@ const ReplyCard = ({
           }`}
         >
           {copied ? 'Copied!' : 'Copy'}
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleShare()}
+          className="h-9 px-3 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+        >
+          Share
         </button>
         <button
           type="button"
