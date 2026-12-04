@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { listFavoriteReplies, saveFavoriteReply, deleteFavoriteReply } from '../lib/reply-favorites';
+import { saveReplyFeedback, type ReplyFeedbackRating } from '../lib/feedback';
 
 interface Props {
   replies: string[];
@@ -69,6 +70,7 @@ const ReplyCard = ({
   const [error, setError] = useState('');
   const [showActions, setShowActions] = useState(false);
   const [isSaved, setIsSaved] = useState(() => listFavoriteReplies(userId).some((item) => item.text === reply));
+  const [feedbackSent, setFeedbackSent] = useState(false);
 
   const toggleSaved = () => {
     const existing = listFavoriteReplies(userId).find((item) => item.text === current);
@@ -84,6 +86,12 @@ const ReplyCard = ({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save this reply.');
     }
+  };
+
+  const sendFeedback = (rating: ReplyFeedbackRating) => {
+    const saved = saveReplyFeedback(userId, { rating, reasons: [], tone, intent });
+    if (saved) setFeedbackSent(true);
+    else setError('Could not save feedback on this device.');
   };
 
   const handleCopy = async () => {
@@ -195,6 +203,18 @@ const ReplyCard = ({
         >
           {showActions ? 'Less −' : 'Adjust…'}
         </button>
+      </div>
+
+      <div className="mt-3 flex items-center gap-2 flex-wrap">
+        {feedbackSent ? (
+          <span role="status" className="text-xs text-slate-400">Thanks for the feedback.</span>
+        ) : (
+          <>
+            <span className="text-xs text-slate-400">Was this helpful?</span>
+            <button type="button" onClick={() => sendFeedback('helpful')} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700">Yes</button>
+            <button type="button" onClick={() => sendFeedback('not-helpful')} className="text-xs px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700">Not quite</button>
+          </>
+        )}
       </div>
 
       {showActions && (
