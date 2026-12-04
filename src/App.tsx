@@ -4,12 +4,13 @@ import { Auth } from './components/Auth';
 import { Composer } from './components/Composer';
 import { ReplyList } from './components/ReplyList';
 import { HistoryList } from './components/HistoryList';
+import { SavedReplies } from './components/SavedReplies';
 import { AiStatusBar } from './components/AiStatusBar';
 import { Logo } from './components/ui';
 import { supabase } from './lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
-type Tab = 'compose' | 'history' | 'style';
+type Tab = 'compose' | 'history' | 'saved' | 'style';
 
 function useTheme(): [boolean, () => void] {
   const [dark, setDark] = useState<boolean>(() => {
@@ -116,6 +117,7 @@ export default function App() {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'compose', label: 'Reply' },
     { id: 'history', label: 'History' },
+    { id: 'saved', label: 'Saved' },
     { id: 'style', label: 'My Style' },
   ];
 
@@ -159,12 +161,15 @@ export default function App() {
                 conversationContext={activeContext.context}
                 styleExamples={activeContext.styleExamples}
                 tone={activeContext.tone}
+                userId={user.id}
               />
             )}
           </div>
         )}
 
         {tab === 'history' && <HistoryList onReopen={handleReopen} />}
+
+        {tab === 'saved' && <SavedReplies userId={user.id} />}
 
         {tab === 'style' && (
           <section className="space-y-4 animate-fade-up">
