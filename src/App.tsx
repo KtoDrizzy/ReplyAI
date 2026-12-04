@@ -5,6 +5,7 @@ import { Composer } from './components/Composer';
 import { ReplyList } from './components/ReplyList';
 import { HistoryList } from './components/HistoryList';
 import { SavedReplies } from './components/SavedReplies';
+import { LocalDataControls } from './components/LocalDataControls';
 import { AiStatusBar } from './components/AiStatusBar';
 import { Logo } from './components/ui';
 import { supabase } from './lib/supabase';
@@ -204,6 +205,7 @@ export default function App() {
             >
               Save my style
             </button>
+            <LocalDataControls userId={user.id} />
           </section>
         )}
       </main>
