@@ -553,3 +553,22 @@ Implementation requirements after the newer working project is synced and its re
 - Document the owner override and its secure configuration. Never expose secrets or grant broad admin/database access as a side effect.
 
 Do not implement this against the original repository's old auth system. Wait until the newer project has been synced and the actual account/entitlement model is inspected, then implement the smallest secure change compatible with that architecture.
+
+
+## Development progress after newer-project synchronization (December 4, 2026)
+
+The newer project's source is synchronized on `bolt-sync-newer-project`. ChatGPT-assisted development has begun on that review branch only.
+
+Completed safe UI integration:
+- Added `src/components/SavedReplies.tsx` and a Saved tab.
+- Added a Save control to generated reply cards.
+- Saved replies use the existing `reply-favorites.ts` helper and are stored locally under the authenticated user's ID. They are not sent to the AI service or database.
+- Copy and remove controls are available in the Saved tab.
+
+Still pending:
+- Personalization and reply-intent modules are not connected to generation. The current Edge Function request contract accepts only message, tone, conversation context, style examples, and count. Do not pass unsupported prompt fields or change the newer working backend/key setup without explicit review.
+- Voice input, screenshot/OCR, feedback, and local-data export/deletion are not yet exposed in the UI.
+- Owner-only premium entitlement and private preview are not implemented. The owner's authenticated Supabase user ID has not been verified, and no owner ID may be guessed. Implement server-side authorization only after the real auth/backend identity source is available.
+- No build, typecheck, live preview, authenticated generation test, or mobile end-to-end test has been independently run by ChatGPT. No GitHub Actions push workflow ran for the latest commit.
+
+Latest reviewed branch commit at this update: `e14e99fd9de6da81981f10dcd6b009756631ecf6`. Keep all work on this review branch until code review and actual app checks are complete. Do not merge to `main`, deploy, or apply migrations as part of this progress update.
